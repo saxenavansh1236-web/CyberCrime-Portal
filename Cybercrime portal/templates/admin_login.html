@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Login</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #0f0c29, #302b63, #24243e);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .login-card {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            border-radius: 16px;
+            padding: 40px 36px;
+            width: 100%;
+            max-width: 420px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4);
+        }
+
+        .lock-icon {
+            text-align: center;
+            font-size: 40px;
+            margin-bottom: 14px;
+        }
+
+        .login-card h2 {
+            color: #ffffff;
+            font-size: 24px;
+            margin-bottom: 8px;
+            text-align: center;
+        }
+
+        .login-card p.subtitle {
+            color: rgba(255,255,255,0.45);
+            font-size: 13px;
+            text-align: center;
+            margin-bottom: 28px;
+        }
+
+        .form-group {
+            margin-bottom: 18px;
+        }
+
+        .form-group label {
+            display: block;
+            color: rgba(255,255,255,0.7);
+            font-size: 13px;
+            margin-bottom: 6px;
+        }
+
+        .form-group input[type="text"],
+        .form-group input[type="password"] {
+            width: 100%;
+            padding: 11px 14px;
+            background: rgba(255,255,255,0.08);
+            border: 1px solid rgba(255,255,255,0.15);
+            border-radius: 8px;
+            color: #ffffff;
+            font-size: 14px;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        .form-group input::placeholder {
+            color: rgba(255,255,255,0.3);
+        }
+
+        .form-group input:focus {
+            border-color: #7c6fff;
+            background: rgba(124,111,255,0.1);
+        }
+
+        .captcha-display {
+            background: rgba(0,0,0,0.35);
+            border: 1px dashed rgba(255,255,255,0.25);
+            border-radius: 8px;
+            padding: 14px 18px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 10px;
+        }
+
+        .captcha-text {
+            font-size: 28px;
+            font-weight: 700;
+            letter-spacing: 8px;
+            color: #f9ca24;
+            font-family: 'Courier New', monospace;
+            user-select: none;
+            text-shadow: 1px 1px 0 rgba(0,0,0,0.5);
+            transform: skewX(-4deg);
+            display: inline-block;
+        }
+
+        .refresh-btn {
+            background: none;
+            border: 1px solid rgba(255,255,255,0.2);
+            border-radius: 6px;
+            color: rgba(255,255,255,0.6);
+            padding: 6px 10px;
+            cursor: pointer;
+            font-size: 18px;
+            transition: all 0.2s;
+            line-height: 1;
+        }
+
+        .refresh-btn:hover {
+            border-color: #7c6fff;
+            color: #7c6fff;
+            background: rgba(124,111,255,0.1);
+        }
+
+        .alert {
+            padding: 10px 14px;
+            border-radius: 8px;
+            font-size: 13px;
+            margin-bottom: 18px;
+            text-align: center;
+        }
+
+        .alert-error {
+            background: rgba(231, 76, 60, 0.2);
+            border: 1px solid rgba(231, 76, 60, 0.4);
+            color: #e74c3c;
+        }
+
+        .alert-captcha {
+            background: rgba(243, 156, 18, 0.15);
+            border: 1px solid rgba(243, 156, 18, 0.35);
+            color: #f39c12;
+            display: none;
+        }
+
+        .submit-btn {
+            width: 100%;
+            padding: 12px;
+            background: linear-gradient(135deg, #7c6fff, #5e54d4);
+            border: none;
+            border-radius: 8px;
+            color: #ffffff;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: opacity 0.2s, transform 0.1s;
+            margin-top: 6px;
+        }
+
+        .submit-btn:hover  { opacity: 0.9; }
+        .submit-btn:active { transform: scale(0.98); }
+    </style>
+</head>
+<body>
+
+<div class="login-card">
+
+    <div class="lock-icon">🔐</div>
+    <h2>Admin Portal</h2>
+    <p class="subtitle">Restricted access — authorised personnel only</p>
+
+    {% if error %}
+    <div class="alert alert-error">⚠️ {{ error }}</div>
+    {% endif %}
+
+    <div class="alert alert-captcha" id="captchaAlert">
+        ❌ Incorrect captcha. Please try again.
+    </div>
+
+    <form method="POST" action="/admin-login"
+          onsubmit="return checkCaptcha()"
+          autocomplete="off">
+
+        <div class="form-group">
+            <label for="username">Username</label>
+            <input type="text"
+                   id="username"
+                   name="username"
+                   placeholder="Enter username"
+                   required
+                   autocomplete="off"
+                   readonly
+                   onfocus="this.removeAttribute('readonly')">
+        </div>
+
+        <div class="form-group">
+            <label for="password">Password</label>
+            <input type="password"
+                   id="password"
+                   name="password"
+                   placeholder="••••••••"
+                   required
+                   autocomplete="new-password"
+                   readonly
+                   onfocus="this.removeAttribute('readonly')">
+        </div>
+
+        <div class="form-group">
+            <label>Captcha Verification</label>
+            <div class="captcha-display">
+                <span class="captcha-text" id="captchaText"></span>
+                <button type="button"
+                        class="refresh-btn"
+                        onclick="generateCaptcha()"
+                        title="Refresh captcha">⟳</button>
+            </div>
+            <input type="text"
+                   id="captchaInput"
+                   placeholder="Type the characters above"
+                   autocomplete="off"
+                   spellcheck="false"
+                   required>
+        </div>
+
+        <button type="submit" class="submit-btn">Login →</button>
+
+    </form>
+
+</div>
+
+<script>
+    let captchaValue = '';
+
+    // Unambiguous characters only (no 0/O, 1/I/L)
+    const CHARS = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+
+    function generateCaptcha() {
+        let result = '';
+        for (let i = 0; i < 6; i++) {
+            result += CHARS.charAt(Math.floor(Math.random() * CHARS.length));
+        }
+        captchaValue = result;
+        document.getElementById('captchaText').innerText = result;
+        document.getElementById('captchaInput').value = '';
+        document.getElementById('captchaAlert').style.display = 'none';
+    }
+
+    function checkCaptcha() {
+        const entered = document.getElementById('captchaInput').value.toUpperCase().trim();
+
+        if (entered !== captchaValue) {
+            document.getElementById('captchaAlert').style.display = 'block';
+            generateCaptcha();
+            document.getElementById('captchaInput').focus();
+            return false;
+        }
+
+        return true;
+    }
+
+    // Generate captcha as soon as page loads
+    generateCaptcha();
+</script>
+
+</body>
+</html>

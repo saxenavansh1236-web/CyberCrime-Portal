@@ -1,0 +1,874 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Cyber Crime Portal</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=Inter:wght@300;400;500&display=swap"
+          rel="stylesheet">
+
+    <style>
+
+        :root{
+            --navy:#0a0f1e;
+            --navy2:#0f1729;
+            --blue:#1d6af5;
+            --cyan:#00d4ff;
+            --text:#e8eaf6;
+            --muted:#8892b0;
+            --border:rgba(255,255,255,0.07);
+        }
+
+        *{
+            margin:0;
+            padding:0;
+            box-sizing:border-box;
+        }
+
+        body{
+            font-family:'Inter', sans-serif;
+            background:var(--navy);
+            color:var(--text);
+            min-height:100vh;
+        }
+
+        body::before{
+            content:'';
+            position:fixed;
+            inset:0;
+            background-image:
+                linear-gradient(rgba(29,106,245,0.04) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(29,106,245,0.04) 1px, transparent 1px);
+            background-size:50px 50px;
+            pointer-events:none;
+            z-index:0;
+        }
+
+        .navbar{
+            position:fixed;
+            top:0;
+            width:100%;
+            z-index:100;
+            background:rgba(10,15,30,0.9);
+            backdrop-filter:blur(20px);
+            border-bottom:1px solid var(--border);
+            padding:0 40px;
+            height:65px;
+            display:flex;
+            align-items:center;
+            justify-content:space-between;
+        }
+
+        .nav-brand{
+            display:flex;
+            align-items:center;
+            gap:12px;
+        }
+
+        .nav-logo{
+            width:36px;
+            height:36px;
+            background:linear-gradient(135deg, var(--blue), var(--cyan));
+            border-radius:8px;
+            display:flex;
+            align-items:center;
+            justify-content:center;
+            font-family:'Rajdhani', sans-serif;
+            font-weight:700;
+            font-size:15px;
+            color:white;
+        }
+
+        .nav-title{
+            font-family:'Rajdhani', sans-serif;
+            font-size:19px;
+            font-weight:700;
+            letter-spacing:1px;
+            color:white;
+        }
+
+        .nav-title span{
+            color:var(--cyan);
+        }
+
+        .nav-badges{
+            display:flex;
+            gap:8px;
+        }
+
+        .nbadge{
+            padding:4px 12px;
+            border-radius:20px;
+            font-size:11px;
+            font-weight:500;
+            letter-spacing:0.5px;
+            border:1px solid;
+        }
+
+        .nb-secure{
+            color:#00d4ff;
+            border-color:rgba(0,212,255,0.3);
+            background:rgba(0,212,255,0.08);
+        }
+
+        .nb-live{
+            color:#00e676;
+            border-color:rgba(0,230,118,0.3);
+            background:rgba(0,230,118,0.08);
+            display:flex;
+            align-items:center;
+            gap:5px;
+        }
+
+        .nb-live::before{
+            content:'';
+            width:6px;
+            height:6px;
+            background:#00e676;
+            border-radius:50%;
+            animation:pulse 1.5s infinite;
+        }
+
+        @keyframes pulse{
+            0%,100%{ opacity:1; }
+            50%{ opacity:0.3; }
+        }
+
+        .hero{
+            position:relative;
+            z-index:1;
+            padding:160px 40px 80px;
+            text-align:center;
+        }
+
+        .hero-tag{
+            display:inline-block;
+            padding:6px 18px;
+            border:1px solid rgba(29,106,245,0.4);
+            border-radius:30px;
+            font-size:11px;
+            font-weight:500;
+            letter-spacing:2px;
+            text-transform:uppercase;
+            color:var(--cyan);
+            margin-bottom:28px;
+            background:rgba(29,106,245,0.08);
+        }
+
+        .hero h1{
+            font-family:'Rajdhani', sans-serif;
+            font-size:58px;
+            font-weight:700;
+            line-height:1.1;
+            letter-spacing:2px;
+            margin-bottom:20px;
+        }
+
+        .hero h1 span{
+            background:linear-gradient(90deg, var(--blue), var(--cyan));
+            -webkit-background-clip:text;
+            -webkit-text-fill-color:transparent;
+            background-clip:text;
+        }
+
+        .hero p{
+            font-size:16px;
+            color:var(--muted);
+            max-width:500px;
+            margin:0 auto 50px;
+            line-height:1.7;
+            font-weight:300;
+        }
+
+        .glow{
+            position:absolute;
+            top:40%;
+            left:50%;
+            transform:translate(-50%, -50%);
+            width:600px;
+            height:400px;
+            background:radial-gradient(ellipse, rgba(29,106,245,0.1) 0%, transparent 70%);
+            pointer-events:none;
+        }
+
+        .stats-bar{
+            position:relative;
+            z-index:1;
+            display:flex;
+            justify-content:center;
+            border-top:1px solid var(--border);
+            border-bottom:1px solid var(--border);
+            background:rgba(15,23,41,0.8);
+            margin-bottom:70px;
+        }
+
+        .stat{
+            padding:28px 50px;
+            text-align:center;
+            border-right:1px solid var(--border);
+        }
+
+        .stat:last-child{
+            border-right:none;
+        }
+
+        .stat-num{
+            font-family:'Rajdhani', sans-serif;
+            font-size:30px;
+            font-weight:700;
+            color:var(--cyan);
+        }
+
+        .stat-label{
+            font-size:11px;
+            color:var(--muted);
+            text-transform:uppercase;
+            letter-spacing:1px;
+            margin-top:4px;
+        }
+
+        .cards{
+            position:relative;
+            z-index:1;
+            display:flex;
+            justify-content:center;
+            gap:24px;
+            padding:0 40px 80px;
+            flex-wrap:wrap;
+        }
+
+        .card{
+            background:var(--navy2);
+            border:1px solid var(--border);
+            border-radius:16px;
+            padding:36px 30px;
+            width:270px;
+            position:relative;
+            overflow:hidden;
+            transition:transform 0.3s, border-color 0.3s;
+        }
+
+        .card::before{
+            content:'';
+            position:absolute;
+            top:0;
+            left:0;
+            right:0;
+            height:2px;
+        }
+
+        .card-blue::before{
+            background:linear-gradient(90deg, var(--blue), var(--cyan));
+        }
+
+        .card-orange::before{
+            background:linear-gradient(90deg, #ff6d00, #ffab40);
+        }
+
+        .card-red::before{
+            background:linear-gradient(90deg, #d32f2f, #ff5252);
+        }
+
+        .card:hover{
+            transform:translateY(-6px);
+            border-color:rgba(255,255,255,0.14);
+        }
+
+        .card-icon{
+            width:50px;
+            height:50px;
+            border-radius:12px;
+            display:flex;
+            align-items:center;
+            justify-content:center;
+            font-size:22px;
+            margin-bottom:18px;
+        }
+
+        .icon-blue{ background:rgba(29,106,245,0.15); }
+        .icon-orange{ background:rgba(255,109,0,0.15); }
+        .icon-red{ background:rgba(211,47,47,0.15); }
+
+        .card h3{
+            font-family:'Rajdhani', sans-serif;
+            font-size:20px;
+            font-weight:700;
+            color:white;
+            margin-bottom:10px;
+        }
+
+        .card p{
+            font-size:13px;
+            color:var(--muted);
+            line-height:1.6;
+            margin-bottom:26px;
+        }
+
+        .card-btn{
+            display:inline-flex;
+            align-items:center;
+            gap:8px;
+            padding:10px 20px;
+            border-radius:8px;
+            text-decoration:none;
+            font-size:13px;
+            font-weight:600;
+            transition:all 0.2s;
+            border:1px solid;
+        }
+
+        .card-btn::after{
+            content:'→';
+            transition:transform 0.2s;
+        }
+
+        .card:hover .card-btn::after{
+            transform:translateX(4px);
+        }
+
+        .btn-blue{
+            background:rgba(29,106,245,0.12);
+            color:#64b5f6;
+            border-color:rgba(29,106,245,0.3);
+        }
+
+        .btn-blue:hover{
+            background:rgba(29,106,245,0.25);
+            color:white;
+        }
+
+        .btn-orange{
+            background:rgba(255,109,0,0.12);
+            color:#ffab40;
+            border-color:rgba(255,109,0,0.3);
+        }
+
+        .btn-orange:hover{
+            background:rgba(255,109,0,0.25);
+            color:white;
+        }
+
+        .btn-red{
+            background:rgba(211,47,47,0.12);
+            color:#ff8a80;
+            border-color:rgba(211,47,47,0.3);
+        }
+
+        .btn-red:hover{
+            background:rgba(211,47,47,0.25);
+            color:white;
+        }
+
+        .footer{
+            position:relative;
+            z-index:1;
+            text-align:center;
+            padding:28px;
+            border-top:1px solid var(--border);
+            font-size:12px;
+            color:var(--muted);
+            letter-spacing:0.5px;
+        }
+
+        .footer span{
+            color:var(--cyan);
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+    <div class="navbar">
+
+        <div class="nav-brand">
+
+            <div class="nav-logo">CC</div>
+
+            <div class="nav-title">
+                Cyber<span>Crime</span> Portal
+            </div>
+
+        </div>
+
+        <div class="nav-badges">
+
+            <span class="nbadge nb-secure">🔒 Secure</span>
+
+            <span class="nbadge nb-live">Live</span>
+
+        </div>
+
+    </div>
+
+    <div class="hero">
+
+        <div class="glow"></div>
+
+        <div class="hero-tag">
+            National Cyber Crime Reporting Portal
+        </div>
+
+        <h1>
+            Report Cyber Crime<br>
+            <span>Online & Securely</span>
+        </h1>
+
+        <p>
+            A safe, confidential platform to report cyber crimes,
+            submit evidence and track your complaint status in real time.
+        </p>
+
+    </div>
+
+    <div class="stats-bar">
+
+        <div class="stat">
+            <div class="stat-num">24/7</div>
+            <div class="stat-label">Support Available</div>
+        </div>
+
+        <div class="stat">
+            <div class="stat-num">100%</div>
+            <div class="stat-label">Confidential</div>
+        </div>
+
+        <div class="stat">
+            <div class="stat-num">Fast</div>
+            <div class="stat-label">Response Time</div>
+        </div>
+
+        <div class="stat">
+            <div class="stat-num">Secure</div>
+            <div class="stat-label">Encrypted Portal</div>
+        </div>
+
+    </div>
+
+    <div class="cards">
+
+        <div class="card card-blue">
+
+            <div class="card-icon icon-blue">👤</div>
+
+            <h3>Register</h3>
+
+            <p>Create your account to get started and track your complaint status online.</p>
+
+            <a href="/register"
+               class="card-btn btn-blue">
+               Register Now
+            </a>
+
+        </div>
+
+        <div class="card card-orange">
+
+            <div class="card-icon icon-orange">📋</div>
+
+            <h3>Submit Complaint</h3>
+
+            <p>File a cyber crime complaint with supporting evidence securely online.</p>
+
+            <a href="/complaint"
+               class="card-btn btn-orange">
+               Submit Now
+            </a>
+
+        </div>
+
+        <div class="card card-red">
+
+            <div class="card-icon icon-red">🔐</div>
+
+            <h3>Admin Login</h3>
+
+            <p>Authorized admin panel to manage, review and resolve all complaints.</p>
+
+            <a href="/admin-login"
+               class="card-btn btn-red">
+               Login
+            </a>
+
+        </div>
+
+    </div>
+
+    <div class="footer">
+        &copy; 2025 <span>CyberCrime Portal</span> — All Rights Reserved |
+        Secure | Confidential | Fast
+    </div>
+
+<!-- Chatbot Toggle Button -->
+<div id="chatbot-toggle"
+     onclick="toggleChat()"
+     style="position:fixed; bottom:25px; right:25px;
+            width:60px; height:60px;
+            background:linear-gradient(135deg,#667eea,#764ba2);
+            border-radius:50%; cursor:pointer;
+            display:flex; align-items:center; justify-content:center;
+            font-size:1.8rem; box-shadow:0 4px 20px rgba(102,126,234,0.5);
+            z-index:9999; transition:all 0.3s;
+            animation:chatPulse 2s infinite;">
+    💬
+</div>
+
+<!-- Chatbot Window -->
+<div id="chatbot-window"
+     style="position:fixed; bottom:100px; right:25px;
+            width:360px; height:500px;
+            background:#0f1117; border:1px solid #2d3748;
+            border-radius:16px; display:none; flex-direction:column;
+            box-shadow:0 20px 60px rgba(0,0,0,0.5);
+            z-index:9998; overflow:hidden;">
+
+    <!-- Header -->
+    <div style="background:linear-gradient(135deg,#667eea,#764ba2);
+                padding:15px 20px;
+                display:flex; align-items:center;
+                justify-content:space-between;">
+        <div style="display:flex; align-items:center; gap:10px;">
+            <div style="width:10px; height:10px; background:#48bb78;
+                        border-radius:50%; animation:chatPulse 1.5s infinite;">
+            </div>
+            <div>
+                <div style="color:white; font-weight:700; font-size:0.95rem;">
+                    🤖 CyberBot
+                </div>
+                <div style="color:rgba(255,255,255,0.7); font-size:0.75rem;">
+                    Cybercrime Assistance
+                </div>
+            </div>
+        </div>
+        <div style="display:flex; align-items:center; gap:8px;">
+            <select id="chat-language"
+                    onchange="changeLanguage()"
+                    style="background:rgba(255,255,255,0.15); color:white;
+                           border:1px solid rgba(255,255,255,0.3);
+                           border-radius:6px; padding:4px 8px;
+                           font-size:0.75rem; cursor:pointer; outline:none;">
+                <option value="English" style="color:#000;">English</option>
+                <option value="Hindi" style="color:#000;">हिंदी</option>
+                <option value="Tamil" style="color:#000;">தமிழ்</option>
+                <option value="Telugu" style="color:#000;">తెలుగు</option>
+                <option value="Bengali" style="color:#000;">বাংলা</option>
+                <option value="Marathi" style="color:#000;">मराठी</option>
+                <option value="Gujarati" style="color:#000;">ગુજરાતી</option>
+                <option value="Kannada" style="color:#000;">ಕನ್ನಡ</option>
+                <option value="Malayalam" style="color:#000;">മലയാളം</option>
+                <option value="Punjabi" style="color:#000;">ਪੰਜਾਬੀ</option>
+            </select>
+            <button onclick="toggleChat()"
+                    style="background:rgba(255,255,255,0.2); border:none;
+                           color:white; width:28px; height:28px;
+                           border-radius:50%; cursor:pointer; font-size:1rem;">
+                ×
+            </button>
+        </div>
+    </div>
+
+    <!-- Messages -->
+    <div id="chat-messages"
+         style="flex:1; overflow-y:auto; padding:15px;
+                display:flex; flex-direction:column; gap:10px;">
+        <!-- Welcome message -->
+        <div class="bot-msg">
+            <div style="background:#1a1f2e; border-radius:12px 12px 12px 0;
+                        padding:12px 15px; max-width:85%; font-size:0.85rem;
+                        color:#e2e8f0; line-height:1.5;">
+                👋 Hello! I'm CyberBot. I'm here to help victims of
+                cybercrime in India.<br><br>
+                Tell me what happened and I'll guide you to file a complaint.
+                For urgent help call <strong style="color:#f56565;">1930</strong>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Buttons -->
+    <div id="quick-buttons"
+         style="padding:8px 15px; display:flex; gap:6px; flex-wrap:wrap;
+                border-top:1px solid #2d3748;">
+        <button onclick="quickAsk('My account was hacked')"
+                class="quick-btn">
+            🔓 Hacked Account
+        </button>
+        <button onclick="quickAsk('I lost money in online fraud')"
+                class="quick-btn">
+            💸 Online Fraud
+        </button>
+        <button onclick="quickAsk('I received a phishing email')"
+                class="quick-btn">
+            📧 Phishing
+        </button>
+        <button onclick="quickAsk('I am being cyberbullied')"
+                class="quick-btn">
+            😰 Cyberbullying
+        </button>
+    </div>
+
+    <!-- Input -->
+    <div style="padding:12px 15px; border-top:1px solid #2d3748;
+                display:flex; gap:8px;">
+        <input id="chat-input"
+               type="text"
+               placeholder="Type your message..."
+               onkeypress="if(event.key==='Enter') sendChat()"
+               style="flex:1; background:#1a1f2e; color:#e2e8f0;
+                      border:1px solid #2d3748; border-radius:8px;
+                      padding:8px 12px; font-size:0.85rem; outline:none;">
+        <button onclick="sendChat()"
+                style="background:linear-gradient(135deg,#667eea,#764ba2);
+                       color:white; border:none; padding:8px 14px;
+                       border-radius:8px; cursor:pointer; font-size:1rem;">
+            ➤
+        </button>
+    </div>
+</div>
+
+<style>
+    .quick-btn {
+        background: rgba(102,126,234,0.15);
+        color: #a3bffa;
+        border: 1px solid rgba(102,126,234,0.3);
+        padding: 4px 10px;
+        border-radius: 12px;
+        font-size: 0.72rem;
+        cursor: pointer;
+        transition: all 0.2s;
+        white-space: nowrap;
+    }
+    .quick-btn:hover {
+        background: rgba(102,126,234,0.3);
+    }
+    #chat-messages::-webkit-scrollbar { width: 4px; }
+    #chat-messages::-webkit-scrollbar-thumb {
+        background: #2d3748;
+        border-radius: 4px;
+    }
+    @keyframes chatPulse {
+        0%,100% { box-shadow: 0 0 0 0 rgba(102,126,234,0.4); }
+        50%      { box-shadow: 0 0 0 8px rgba(102,126,234,0); }
+    }
+    #chat-language option {
+        background:#1a1f2e;
+        color:#e2e8f0;
+    }
+</style>
+
+<script>
+let chatOpen = false;
+let currentLanguage = 'English';
+
+// Welcome messages per language
+const WELCOME_MESSAGES = {
+    English: "👋 Hello! I'm CyberBot. I'm here to help victims of cybercrime in India.<br><br>Tell me what happened and I'll guide you to file a complaint. For urgent help call <strong style=\"color:#f56565;\">1930</strong>",
+    Hindi: "👋 नमस्ते! मैं साइबरबॉट हूं। मैं भारत में साइबर अपराध के शिकार लोगों की मदद के लिए यहां हूं।<br><br>मुझे बताएं कि क्या हुआ और मैं आपको शिकायत दर्ज करने में मार्गदर्शन दूंगा। तत्काल सहायता के लिए <strong style=\"color:#f56565;\">1930</strong> पर कॉल करें",
+    Tamil: "👋 வணக்கம்! நான் சைபர்போட். இந்தியாவில் சைபர் கிரைம் பாதிக்கப்பட்டவர்களுக்கு உதவ நான் இங்கே இருக்கிறேன்.<br><br>என்ன நடந்தது என்று சொல்லுங்கள், புகார் பதிவு செய்ய வழிகாட்டுகிறேன். அவசர உதவிக்கு <strong style=\"color:#f56565;\">1930</strong> ஐ அழைக்கவும்",
+    Telugu: "👋 నమస్కారం! నేను సైబర్‌బాట్. భారతదేశంలో సైబర్ క్రైమ్ బాధితులకు సహాయం చేయడానికి నేను ఇక్కడ ఉన్నాను.<br><br>ఏమి జరిగిందో చెప్పండి, ఫిర్యాదు చేయడంలో మార్గనిర్దేశం చేస్తాను. తక్షణ సహాయం కోసం <strong style=\"color:#f56565;\">1930</strong>కి కాల్ చేయండి",
+    Bengali: "👋 নমস্কার! আমি সাইবারবট। ভারতে সাইবার ক্রাইমের শিকারদের সাহায্য করতে আমি এখানে আছি।<br><br>কী হয়েছে বলুন, আমি আপনাকে অভিযোগ দায়ের করতে গাইড করব। জরুরি সাহায্যের জন্য <strong style=\"color:#f56565;\">1930</strong> নম্বরে কল করুন",
+    Marathi: "👋 नमस्कार! मी सायबरबॉट आहे. भारतातील सायबर क्राइम बळींना मदत करण्यासाठी मी येथे आहे.<br><br>काय झाले ते सांगा, मी तुम्हाला तक्रार दाखल करण्यासाठी मार्गदर्शन करेन. त्वरित मदतीसाठी <strong style=\"color:#f56565;\">1930</strong> वर कॉल करा",
+    Gujarati: "👋 નમસ્તે! હું સાયબરબોટ છું. ભારતમાં સાયબર ક્રાઇમના ભોગ બનેલા લોકોને મદદ કરવા માટે હું અહીં છું.<br><br>મને કહો કે શું થયું, અને હું તમને ફરિયાદ નોંધાવવામાં માર્ગદર્શન આપીશ. તાત્કાલિક મદદ માટે <strong style=\"color:#f56565;\">1930</strong> પર કૉલ કરો",
+    Kannada: "👋 ನಮಸ್ಕಾರ! ನಾನು ಸೈಬರ್‌ಬಾಟ್. ಭಾರತದಲ್ಲಿ ಸೈಬರ್ ಕ್ರೈಮ್ ಬಲಿಪಶುಗಳಿಗೆ ಸಹಾಯ ಮಾಡಲು ನಾನು ಇಲ್ಲಿದ್ದೇನೆ.<br><br>ಏನಾಯಿತು ಎಂದು ಹೇಳಿ, ದೂರು ದಾಖಲಿಸಲು ನಾನು ನಿಮಗೆ ಮಾರ್ಗದರ್ಶನ ನೀಡುತ್ತೇನೆ. ತುರ್ತು ಸಹಾಯಕ್ಕಾಗಿ <strong style=\"color:#f56565;\">1930</strong> ಗೆ ಕರೆ ಮಾಡಿ",
+    Malayalam: "👋 നമസ്കാരം! ഞാൻ സൈബർബോട്ടാണ്. ഇന്ത്യയിലെ സൈബർ ക്രൈം ഇരകളെ സഹായിക്കാൻ ഞാൻ ഇവിടെയുണ്ട്.<br><br>എന്താണ് സംഭവിച്ചതെന്ന് പറയുക, പരാതി ഫയൽ ചെയ്യാൻ ഞാൻ നിങ്ങളെ നയിക്കും. അടിയന്തിര സഹായത്തിന് <strong style=\"color:#f56565;\">1930</strong> വിളിക്കുക",
+    Punjabi: "👋 ਸਤ ਸ੍ਰੀ ਅਕਾਲ! ਮੈਂ ਸਾਈਬਰਬੋਟ ਹਾਂ। ਭਾਰਤ ਵਿੱਚ ਸਾਈਬਰ ਕ੍ਰਾਈਮ ਦੇ ਪੀੜਤਾਂ ਦੀ ਮਦਦ ਕਰਨ ਲਈ ਮੈਂ ਇੱਥੇ ਹਾਂ।<br><br>ਮੈਨੂੰ ਦੱਸੋ ਕੀ ਹੋਇਆ, ਮੈਂ ਤੁਹਾਨੂੰ ਸ਼ਿਕਾਇਤ ਦਰਜ ਕਰਨ ਲਈ ਮਾਰਗਦਰਸ਼ਨ ਕਰਾਂਗਾ। ਤੁਰੰਤ ਮਦਦ ਲਈ <strong style=\"color:#f56565;\">1930</strong> 'ਤੇ ਕਾਲ ਕਰੋ"
+};
+
+// Quick reply button labels per language
+const QUICK_BUTTON_LABELS = {
+    English: { hacked: "🔓 Hacked Account", fraud: "💸 Online Fraud", phishing: "📧 Phishing", bully: "😰 Cyberbullying" },
+    Hindi: { hacked: "🔓 हैक किया गया खाता", fraud: "💸 ऑनलाइन धोखाधड़ी", phishing: "📧 फिशिंग", bully: "😰 साइबरबुलिंग" },
+    Tamil: { hacked: "🔓 ஹேக் செய்யப்பட்ட கணக்கு", fraud: "💸 ஆன்லைன் மோசடி", phishing: "📧 ஃபிஷிங்", bully: "😰 சைபர் கொடுமை" },
+    Telugu: { hacked: "🔓 హ్యాక్ చేయబడిన ఖాతా", fraud: "💸 ఆన్‌లైన్ మోసం", phishing: "📧 ఫిషింగ్", bully: "😰 సైబర్ బుల్లీయింగ్" },
+    Bengali: { hacked: "🔓 হ্যাক করা অ্যাকাউন্ট", fraud: "💸 অনলাইন প্রতারণা", phishing: "📧 ফিশিং", bully: "😰 সাইবার বুলিং" },
+    Marathi: { hacked: "🔓 हॅक केलेले खाते", fraud: "💸 ऑनलाइन फसवणूक", phishing: "📧 फिशिंग", bully: "😰 सायबर बुलिंग" },
+    Gujarati: { hacked: "🔓 હેક થયેલું ખાતું", fraud: "💸 ઓનલાઇન છેતરપિંડી", phishing: "📧 ફિશિંગ", bully: "😰 સાયબર બુલિંગ" },
+    Kannada: { hacked: "🔓 ಹ್ಯಾಕ್ ಆದ ಖಾತೆ", fraud: "💸 ಆನ್‌ಲೈನ್ ವಂಚನೆ", phishing: "📧 ಫಿಶಿಂಗ್", bully: "😰 ಸೈಬರ್ ಬುಲ್ಲಿಯಿಂಗ್" },
+    Malayalam: { hacked: "🔓 ഹാക്ക് ചെയ്ത അക്കൗണ്ട്", fraud: "💸 ഓൺലൈൻ വഞ്ചന", phishing: "📧 ഫിഷിംഗ്", bully: "😰 സൈബർ ബുള്ളിയിംഗ്" },
+    Punjabi: { hacked: "🔓 ਹੈਕ ਕੀਤਾ ਖਾਤਾ", fraud: "💸 ਆਨਲਾਈਨ ਧੋਖਾਧੜੀ", phishing: "📧 ਫਿਸ਼ਿੰਗ", bully: "😰 ਸਾਈਬਰ ਬੁਲਿੰਗ" }
+};
+
+// Quick reply message text (sent to the bot) per language
+const QUICK_BUTTON_MESSAGES = {
+    English: { hacked: "My account was hacked", fraud: "I lost money in online fraud", phishing: "I received a phishing email", bully: "I am being cyberbullied" },
+    Hindi: { hacked: "मेरा अकाउंट हैक हो गया है", fraud: "मैंने ऑनलाइन धोखाधड़ी में पैसे खो दिए", phishing: "मुझे फिशिंग ईमेल मिला", bully: "मेरे साथ साइबरबुलिंग हो रही है" },
+    Tamil: { hacked: "எனது கணக்கு ஹேக் செய்யப்பட்டது", fraud: "ஆன்லைன் மோசடியில் பணம் இழந்தேன்", phishing: "எனக்கு ஃபிஷிங் மின்னஞ்சல் வந்தது", bully: "நான் சைபர் கொடுமைக்கு ஆளாகி இருக்கிறேன்" },
+    Telugu: { hacked: "నా ఖాతా హ్యాక్ చేయబడింది", fraud: "ఆన్‌లైన్ మోసంలో డబ్బు పోగొట్టుకున్నాను", phishing: "నాకు ఫిషింగ్ ఇమెయిల్ వచ్చింది", bully: "నేను సైబర్ బుల్లీయింగ్‌కు గురవుతున్నాను" },
+    Bengali: { hacked: "আমার অ্যাকাউন্ট হ্যাক হয়ে গেছে", fraud: "অনলাইন প্রতারণায় আমি অর্থ হারিয়েছি", phishing: "আমি একটি ফিশিং ইমেল পেয়েছি", bully: "আমি সাইবার বুলিংয়ের শিকার হচ্ছি" },
+    Marathi: { hacked: "माझे खाते हॅक झाले आहे", fraud: "मी ऑनलाइन फसवणुकीत पैसे गमावले", phishing: "मला फिशिंग ईमेल मिळाला", bully: "माझ्यासोबत सायबर बुलिंग होत आहे" },
+    Gujarati: { hacked: "મારું ખાતું હેક થયું છે", fraud: "મેં ઓનલાઇન છેતરપિંડીમાં પૈસા ગુમાવ્યા", phishing: "મને ફિશિંગ ઇમેઇલ મળ્યો", bully: "મારી સાથે સાયબર બુલિંગ થઈ રહ્યું છે" },
+    Kannada: { hacked: "ನನ್ನ ಖಾತೆ ಹ್ಯಾಕ್ ಆಗಿದೆ", fraud: "ಆನ್‌ಲೈನ್ ವಂಚನೆಯಲ್ಲಿ ಹಣ ಕಳೆದುಕೊಂಡಿದ್ದೇನೆ", phishing: "ನನಗೆ ಫಿಶಿಂಗ್ ಇಮೇಲ್ ಬಂದಿದೆ", bully: "ನಾನು ಸೈಬರ್ ಬುಲ್ಲಿಯಿಂಗ್‌ಗೆ ಒಳಗಾಗುತ್ತಿದ್ದೇನೆ" },
+    Malayalam: { hacked: "എന്റെ അക്കൗണ്ട് ഹാക്ക് ചെയ്യപ്പെട്ടു", fraud: "ഓൺലൈൻ വഞ്ചനയിൽ പണം നഷ്ടപ്പെട്ടു", phishing: "എനിക്ക് ഒരു ഫിഷിംഗ് ഇമെയിൽ ലഭിച്ചു", bully: "ഞാൻ സൈബർ ബുള്ളിയിംഗിന് ഇരയാകുന്നു" },
+    Punjabi: { hacked: "ਮੇਰਾ ਖਾਤਾ ਹੈਕ ਹੋ ਗਿਆ ਹੈ", fraud: "ਮੈਂ ਆਨਲਾਈਨ ਧੋਖਾਧੜੀ ਵਿੱਚ ਪੈਸੇ ਗੁਆ ਦਿੱਤੇ", phishing: "ਮੈਨੂੰ ਫਿਸ਼ਿੰਗ ਈਮੇਲ ਮਿਲੀ", bully: "ਮੇਰੇ ਨਾਲ ਸਾਈਬਰ ਬੁਲਿੰਗ ਹੋ ਰਹੀ ਹੈ" }
+};
+
+function toggleChat() {
+    chatOpen = !chatOpen;
+    const win = document.getElementById('chatbot-window');
+    win.style.display = chatOpen ? 'flex' : 'none';
+    if (chatOpen) {
+        document.getElementById('chat-input').focus();
+    }
+}
+
+function changeLanguage() {
+    currentLanguage = document.getElementById('chat-language').value;
+
+    // Update welcome message
+    const messages = document.getElementById('chat-messages');
+    messages.innerHTML = `
+        <div class="bot-msg">
+            <div style="background:#1a1f2e; border-radius:12px 12px 12px 0;
+                        padding:12px 15px; max-width:85%; font-size:0.85rem;
+                        color:#e2e8f0; line-height:1.5;">
+                ${WELCOME_MESSAGES[currentLanguage] || WELCOME_MESSAGES.English}
+            </div>
+        </div>`;
+
+    // Update quick reply button labels
+    const labels = QUICK_BUTTON_LABELS[currentLanguage] || QUICK_BUTTON_LABELS.English;
+    const buttons = document.querySelectorAll('#quick-buttons .quick-btn');
+    const keys = ['hacked', 'fraud', 'phishing', 'bully'];
+    buttons.forEach((btn, i) => {
+        btn.textContent = labels[keys[i]];
+        btn.setAttribute('data-key', keys[i]);
+    });
+}
+
+function quickAsk(key) {
+    const msgs = QUICK_BUTTON_MESSAGES[currentLanguage] || QUICK_BUTTON_MESSAGES.English;
+    const text = msgs[key] || key;
+    document.getElementById('chat-input').value = text;
+    sendChat();
+}
+
+async function sendChat() {
+    const input   = document.getElementById('chat-input');
+    const msg     = input.value.trim();
+    if (!msg) return;
+
+    const messages = document.getElementById('chat-messages');
+
+    // Add user message
+    messages.innerHTML += `
+        <div style="display:flex; justify-content:flex-end;">
+            <div style="background:linear-gradient(135deg,#667eea,#764ba2);
+                        border-radius:12px 12px 0 12px;
+                        padding:10px 14px; max-width:85%;
+                        font-size:0.85rem; color:white;">
+                ${msg}
+            </div>
+        </div>`;
+
+    input.value = '';
+
+    // Typing indicator
+    const typingId = 'typing-' + Date.now();
+    messages.innerHTML += `
+        <div id="${typingId}" class="bot-msg">
+            <div style="background:#1a1f2e; border-radius:12px;
+                        padding:12px 15px; color:#8b949e;
+                        font-size:0.82rem;">
+                🤖 Thinking...
+            </div>
+        </div>`;
+
+    messages.scrollTop = messages.scrollHeight;
+
+    try {
+        const res  = await fetch('/api/chatbot', {
+            method : 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body   : JSON.stringify({message: msg, language: currentLanguage})
+        });
+        const data = await res.json();
+
+        // Remove typing indicator
+        const typingEl = document.getElementById(typingId);
+        if (typingEl) typingEl.remove();
+
+        if (data.status === 'success' && data.data) {
+            const d = data.data;
+
+            // Urgency color
+            const urgencyColor = {
+                high  : '#f56565',
+                medium: '#ed8936',
+                low   : '#48bb78'
+            }[d.urgency] || '#8b949e';
+
+            // Bot response
+            let botHtml = `
+                <div class="bot-msg">
+                    <div style="background:#1a1f2e;
+                                border-radius:12px 12px 12px 0;
+                                padding:12px 15px; max-width:90%;
+                                font-size:0.85rem; color:#e2e8f0;
+                                line-height:1.5; border-left:3px solid ${urgencyColor};">
+                        ${d.message}`;
+
+            // Show crime type if detected
+            if (d.crime_type) {
+                botHtml += `
+                    <div style="margin-top:8px; padding:6px 10px;
+                                background:rgba(245,101,101,0.1);
+                                border-radius:6px; font-size:0.78rem;
+                                color:#fc8181;">
+                        🚨 Identified: ${d.crime_type}
+                    </div>`;
+            }
+
+            // Show tips
+            if (d.quick_tips && d.quick_tips.length > 0) {
+                botHtml += `
+                    <div style="margin-top:8px;">
+                        ${d.quick_tips.map(tip =>
+                            `<div style="font-size:0.75rem; color:#a0aec0;
+                                         margin-top:4px;">
+                                ✓ ${tip}
+                            </div>`
+                        ).join('')}
+                    </div>`;
+            }
+
+            // File complaint button
+            if (d.should_file) {
+                botHtml += `
+                    <a href="/register"
+                       style="display:inline-block; margin-top:10px;
+                              background:linear-gradient(135deg,#667eea,#764ba2);
+                              color:white; padding:6px 16px;
+                              border-radius:6px; font-size:0.8rem;
+                              text-decoration:none; font-weight:600;">
+                        📝 File Complaint Now
+                    </a>`;
+            }
+
+            botHtml += `</div></div>`;
+            messages.innerHTML += botHtml;
+        }
+    } catch(e) {
+        const typingEl = document.getElementById(typingId);
+        if (typingEl) typingEl.remove();
+        messages.innerHTML += `
+            <div class="bot-msg">
+                <div style="background:#1a1f2e; border-radius:12px;
+                            padding:12px; color:#f56565; font-size:0.82rem;">
+                    ❌ Connection error. Please try again.
+                </div>
+            </div>`;
+    }
+
+    messages.scrollTop = messages.scrollHeight;
+}
+</script>
+
+</body>
+
+</html>

@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Submit Complaint — Cyber Crime Portal</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@600;700&family=Inter:wght@300;400;500&display=swap"
+          rel="stylesheet">
+
+    <style>
+
+        :root{
+            --navy:#0a0f1e;
+            --navy2:#0f1729;
+            --blue:#1d6af5;
+            --cyan:#00d4ff;
+            --text:#e8eaf6;
+            --muted:#8892b0;
+            --border:rgba(255,255,255,0.07);
+        }
+
+        *{
+            margin:0;
+            padding:0;
+            box-sizing:border-box;
+        }
+
+        body{
+            font-family:'Inter', sans-serif;
+            background:var(--navy);
+            color:var(--text);
+            min-height:100vh;
+            display:flex;
+            align-items:center;
+            justify-content:center;
+            padding:40px 20px;
+        }
+
+        body::before{
+            content:'';
+            position:fixed;
+            inset:0;
+            background-image:
+                linear-gradient(rgba(29,106,245,0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(29,106,245,0.03) 1px, transparent 1px);
+            background-size:50px 50px;
+            pointer-events:none;
+        }
+
+        .box{
+            position:relative;
+            z-index:1;
+            background:var(--navy2);
+            border:1px solid var(--border);
+            border-radius:16px;
+            padding:40px;
+            width:480px;
+        }
+
+        .back-link{
+            font-size:12px;
+            color:var(--muted);
+            text-decoration:none;
+            display:inline-flex;
+            align-items:center;
+            gap:5px;
+            margin-bottom:20px;
+            transition:color 0.2s;
+        }
+
+        .back-link:hover{
+            color:var(--cyan);
+        }
+
+        .box h2{
+            font-family:'Rajdhani', sans-serif;
+            font-size:26px;
+            font-weight:700;
+            color:white;
+            letter-spacing:1px;
+        }
+
+        .box p{
+            font-size:13px;
+            color:var(--muted);
+            margin-top:6px;
+            margin-bottom:28px;
+        }
+
+        .alert{
+            padding:12px 16px;
+            border-radius:8px;
+            font-size:13px;
+            margin-bottom:20px;
+            border-left:3px solid;
+        }
+
+        .alert-error{
+            background:rgba(255,82,82,0.08);
+            color:#ff8a80;
+            border-color:#ff5252;
+        }
+
+        .alert-success{
+            background:rgba(0,230,118,0.08);
+            color:#69f0ae;
+            border-color:#00e676;
+        }
+
+        .form-group{
+            margin-bottom:18px;
+        }
+
+        .form-group label{
+            display:block;
+            font-size:12px;
+            font-weight:500;
+            color:var(--muted);
+            text-transform:uppercase;
+            letter-spacing:0.8px;
+            margin-bottom:8px;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea{
+            width:100%;
+            padding:12px 16px;
+            background:rgba(255,255,255,0.04);
+            border:1px solid var(--border);
+            border-radius:8px;
+            font-size:14px;
+            color:var(--text);
+            outline:none;
+            transition:border-color 0.2s;
+            font-family:'Inter', sans-serif;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus{
+            border-color:rgba(29,106,245,0.5);
+            background:rgba(29,106,245,0.05);
+        }
+
+        .form-group input::placeholder,
+        .form-group textarea::placeholder{
+            color:rgba(136,146,176,0.5);
+        }
+
+        .form-group select option{
+            background:var(--navy2);
+            color:var(--text);
+        }
+
+        .form-group textarea{
+            resize:vertical;
+            min-height:110px;
+        }
+
+        .file-input{
+            padding:10px 16px;
+            cursor:pointer;
+        }
+
+        .submit-btn{
+            width:100%;
+            padding:13px;
+            background:linear-gradient(135deg, #ea580c, #f97316);
+            color:white;
+            border:none;
+            border-radius:8px;
+            font-size:14px;
+            font-weight:600;
+            cursor:pointer;
+            font-family:'Inter', sans-serif;
+            letter-spacing:0.5px;
+            transition:opacity 0.2s;
+            margin-top:6px;
+        }
+
+        .submit-btn:hover{
+            opacity:0.9;
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+    <div class="box">
+
+        <a href="/"
+           class="back-link">
+           ← Back to Home
+        </a>
+
+        <h2>Submit Complaint</h2>
+
+        <p>Fill in the details below to file your cyber crime complaint</p>
+
+        {% if error %}
+        <div class="alert alert-error">
+            {{ error }}
+        </div>
+        {% endif %}
+
+        {% if success %}
+        <div class="alert alert-success">
+            {{ success }}
+        </div>
+        {% endif %}
+
+        <form method="POST"
+              enctype="multipart/form-data">
+
+            <!-- FULL NAME -->
+            <div class="form-group">
+                <label for="name">Full Name</label>
+                <input type="text"
+                       id="name"
+                       name="name"
+                       placeholder="Enter your full name"
+                       required>
+            </div>
+
+            <!-- CITY -->
+            <div class="form-group">
+                <label for="city">City</label>
+                <input type="text"
+                       id="city"
+                       name="city"
+                       placeholder="Enter your city"
+                       required>
+            </div>
+
+            <!-- CRIME CATEGORY -->
+            <div class="form-group">
+                <label for="category">Crime Category</label>
+                <select id="category"
+                        name="category"
+                        required>
+                    <option value=""
+                            disabled
+                            selected>
+                            Select a category
+                    </option>
+                    <option value="Phishing">Phishing</option>
+                    <option value="Identity Theft">Identity Theft</option>
+                    <option value="Online Fraud">Online Fraud</option>
+                    <option value="Cyberbullying">Cyberbullying</option>
+                    <option value="Hacking">Hacking</option>
+                    <option value="Data Breach">Data Breach</option>
+                    <option value="Ransomware">Ransomware</option>
+                    <option value="Other">Other</option>
+                </select>
+            </div>
+
+            <!-- DESCRIPTION -->
+            <div class="form-group">
+                <label for="description">Description</label>
+                <textarea id="description"
+                          name="description"
+                          placeholder="Describe the incident in detail..."
+                          required></textarea>
+            </div>
+
+            <!-- EVIDENCE -->
+            <div class="form-group">
+                <label for="evidence">Evidence File</label>
+                <input type="file"
+                       id="evidence"
+                       name="evidence"
+                       class="file-input">
+            </div>
+
+            <button type="submit"
+                    class="submit-btn">
+                Submit Complaint
+            </button>
+
+        </form>
+
+    </div>
+
+</body>
+
+</html>

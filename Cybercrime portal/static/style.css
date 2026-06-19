@@ -1,0 +1,267 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: Arial;
+}
+
+body {
+    display: flex;
+    background: #0d1117;
+    color: white;
+    transition: background 0.3s, color 0.3s;
+}
+
+/* ── LIGHT MODE overrides all CSS variables ── */
+body.light-mode {
+    --bg-primary:    #f0f2f5;
+    --bg-secondary:  #ffffff;
+    --bg-card:       #ffffff;
+    --bg-hover:      #e8eaed;
+    --border:        #d0d7de;
+    --text-primary:  #1c2128;
+    --text-secondary:#57606a;
+    --active-nav:    #dbeafe;
+    background: var(--bg-primary) !important;
+    color: var(--text-primary) !important;
+}
+
+body.light-mode .sidebar {
+    background: var(--bg-secondary);
+    border-right: 1px solid var(--border);
+}
+
+body.light-mode .topbar {
+    background: var(--bg-secondary);
+    border-bottom: 1px solid var(--border);
+}
+
+body.light-mode .nav-item {
+    color: var(--text-secondary);
+}
+
+body.light-mode .nav-item.active {
+    background: var(--active-nav);
+    color: #1d4ed8;
+}
+
+body.light-mode .nav-item:hover {
+    background: var(--bg-hover);
+    color: var(--text-primary);
+}
+
+body.light-mode .stat-card,
+body.light-mode .chart-card,
+body.light-mode .table-container,
+body.light-mode .settings-card,
+body.light-mode .ai-analysis-box,
+body.light-mode .phishing-box,
+body.light-mode .user-card {
+    background: var(--bg-card);
+    border-color: var(--border);
+    color: var(--text-primary);
+}
+
+body.light-mode table th,
+body.light-mode table td {
+    border-color: var(--border);
+    color: var(--text-primary);
+}
+
+body.light-mode thead tr {
+    background: #f6f8fa;
+}
+
+body.light-mode tr:hover td {
+    background: #f6f8fa;
+}
+
+body.light-mode .input-field,
+body.light-mode .assign-select,
+body.light-mode .modal-input {
+    background: var(--bg-hover);
+    border-color: var(--border);
+    color: var(--text-primary);
+}
+
+body.light-mode .logo-text h2,
+body.light-mode .stat-number,
+body.light-mode .section-header h2 {
+    color: var(--text-primary);
+}
+
+body.light-mode .user-details h4 {
+    color: var(--text-primary);
+}
+
+body.light-mode .modal-box {
+    background: var(--bg-secondary);
+    border-color: var(--border);
+    color: var(--text-primary);
+}
+
+body.light-mode .chatBox,
+body.light-mode #chatBox {
+    background: #f6f8fa;
+    color: var(--text-primary);
+}
+
+body.light-mode .logout-btn {
+    background: rgba(248,81,73,0.07);
+}
+
+/* ── Dark mode toggle button in sidebar ── */
+.dark-mode-btn {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 12px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: 600;
+    border: 1px solid var(--border);
+    background: var(--bg-hover);
+    color: var(--text-primary);
+    width: 100%;
+    margin-bottom: 8px;
+    transition: all 0.2s;
+    font-family: 'Rajdhani', sans-serif;
+}
+
+.dark-mode-btn:hover {
+    border-color: #7c6fff;
+    background: rgba(124,111,255,0.1);
+    color: #7c6fff;
+}
+
+/* ── Base layout ── */
+.sidebar {
+    width: 250px;
+    min-height: 100vh;
+    background: #161b22;
+    padding: 20px;
+    transition: background 0.3s;
+}
+
+.sidebar h2 {
+    margin-bottom: 30px;
+}
+
+.nav-item {
+    padding: 12px;
+    background: #21262d;
+    margin-bottom: 10px;
+    cursor: pointer;
+    border-radius: 8px;
+    transition: background 0.2s;
+}
+
+.nav-item.active {
+    background: #58a6ff;
+}
+
+.main {
+    flex: 1;
+    padding: 20px;
+}
+
+.topbar {
+    margin-bottom: 20px;
+    transition: background 0.3s;
+}
+
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 20px;
+    margin-bottom: 20px;
+}
+
+.card {
+    background: #161b22;
+    padding: 20px;
+    border-radius: 12px;
+    transition: background 0.3s;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 20px;
+}
+
+table th,
+table td {
+    border: 1px solid #30363d;
+    padding: 10px;
+    transition: border-color 0.3s;
+}
+
+.page {
+    display: none;
+}
+
+.page.active {
+    display: block;
+}
+
+.charts-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+}
+
+/* ── Heatmap ── */
+.heat {
+    padding: 20px;
+    border-radius: 10px;
+    color: white;
+    font-weight: bold;
+    text-align: center;
+}
+
+.high   { background: #f85149; }
+.medium { background: #d29922; }
+.low    { background: #3fb950; }
+
+/* ── Responsive ── */
+@media (max-width: 1200px) {
+    .stats-grid,
+    .charts-row {
+        grid-template-columns: 1fr;
+    }
+
+    .sidebar {
+        width: 220px;
+        min-width: 220px;
+    }
+
+    .main {
+        padding: 18px;
+    }
+
+    table {
+        font-size: 13px;
+    }
+}
+
+@media (max-width: 768px) {
+    body {
+        flex-direction: column;
+    }
+
+    .sidebar {
+        width: 100%;
+        min-width: 100%;
+        min-height: auto;
+    }
+
+    .main {
+        width: 100%;
+    }
+
+    .topbar {
+        padding: 15px;
+    }
+}

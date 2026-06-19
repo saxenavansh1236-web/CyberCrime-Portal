@@ -1,0 +1,77 @@
+<h1>Welcome {{session['user']}}</h1>
+
+<a href="/complaint">File Complaint</a><br><br>
+
+<a href="/track">Track Complaint</a>
+<!-- ADD this new tab button -->
+<button onclick="showTab('evidence')"
+        id="tab-evidence"
+        class="tab-btn">
+    🔍 Evidence Analysis
+</button>
+
+<!-- ADD this tab content panel -->
+<div id="tab-evidence-content" class="tab-content" style="display:none;">
+    <div class="ai-panel">
+        <h3>🔍 Evidence Analysis Engine</h3>
+        <p style="color:#8b949e; font-size:0.85rem; margin-bottom:20px;">
+            Paste evidence content (email text, chat logs,
+            screenshots text, URLs) for AI forensic analysis
+        </p>
+
+        <!-- Evidence Type -->
+        <div style="margin-bottom:15px;">
+            <label style="color:#8b949e; font-size:0.8rem;">
+                Evidence Type:
+            </label>
+            <select id="evidenceType"
+                    style="background:#1a1f2e; color:#e2e8f0;
+                           border:1px solid #2d3748; border-radius:6px;
+                           padding:8px 12px; margin-left:10px;">
+                <option value="email">📧 Email</option>
+                <option value="chat">💬 Chat/Message</option>
+                <option value="log">📋 Log File</option>
+                <option value="url">🌐 URL/Link</option>
+                <option value="screenshot text">📸 Screenshot Text</option>
+                <option value="document">📄 Document</option>
+                <option value="code">💻 Code/Script</option>
+            </select>
+        </div>
+
+        <!-- Context -->
+        <input type="text"
+               id="evidenceContext"
+               placeholder="Case context (optional): e.g. UPI fraud complaint #45"
+               style="width:100%; background:#1a1f2e; color:#e2e8f0;
+                      border:1px solid #2d3748; border-radius:6px;
+                      padding:10px 14px; margin-bottom:12px;
+                      font-size:0.85rem;">
+
+        <!-- Evidence text area -->
+        <textarea id="evidenceContent"
+                  rows="8"
+                  placeholder="Paste evidence content here...
+Example:
+From: support@paytm-verify.net
+Subject: Urgent: Verify your account now!
+Dear Customer, click here: http://paytm-fake.xyz/login"
+                  style="width:100%; background:#1a1f2e; color:#e2e8f0;
+                         border:1px solid #2d3748; border-radius:6px;
+                         padding:12px; font-family:monospace;
+                         font-size:0.85rem; resize:vertical;
+                         margin-bottom:15px;"></textarea>
+
+        <button onclick="analyzeEvidence()"
+                style="background:linear-gradient(135deg,#667eea,#764ba2);
+                       color:white; border:none; padding:10px 25px;
+                       border-radius:6px; cursor:pointer;
+                       font-weight:600;">
+            🔍 Analyze Evidence
+        </button>
+
+        <!-- Results -->
+        <div id="evidenceResult" style="margin-top:20px; display:none;">
+        </div>
+    </div>
+</div>
+

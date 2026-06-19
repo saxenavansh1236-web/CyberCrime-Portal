@@ -1,0 +1,23 @@
+<h2>Admin Dashboard</h2>
+
+<table border="1">
+
+<tr>
+    <th>ID</th>
+    <th>Name</th>
+    <th>Category</th>
+    <th>Status</th>
+</tr>
+
+{% for complaint in complaints %}
+
+<tr>
+    <td>{{complaint.id}}</td>
+    <td>{{complaint.name}}</td>
+    <td>{{complaint.category}}</td>
+    <td>{{complaint.status}}</td>
+</tr>
+
+{% endfor %}
+
+</table>

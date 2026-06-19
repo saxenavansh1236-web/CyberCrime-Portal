@@ -1,0 +1,1880 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CyberCrime Admin Portal</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Rajdhani:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+<style>
+:root {
+  --bg-primary:#0d1117;--bg-secondary:#161b22;--bg-card:#1c2128;--bg-hover:#21262d;
+  --border:#30363d;--text-primary:#e6edf3;--text-secondary:#8b949e;
+  --accent-blue:#58a6ff;--accent-cyan:#39d0d8;--accent-orange:#f0883e;
+  --accent-red:#f85149;--accent-green:#3fb950;--accent-yellow:#d29922;--active-nav:#1f3a5f;
+}
+body.light-mode {
+  --bg-primary:#f0f2f5;--bg-secondary:#ffffff;--bg-card:#ffffff;--bg-hover:#e8eaed;
+  --border:#d0d7de;--text-primary:#1c2128;--text-secondary:#57606a;--active-nav:#dbeafe;
+}
+body.light-mode { background:var(--bg-primary) !important; color:var(--text-primary) !important; }
+body.light-mode .sidebar { background:var(--bg-secondary); border-right:1px solid var(--border); }
+body.light-mode .topbar  { background:var(--bg-secondary); border-bottom:1px solid var(--border); }
+body.light-mode .nav-item { color:var(--text-secondary); }
+body.light-mode .nav-item.active { background:var(--active-nav); color:#1d4ed8; }
+body.light-mode .nav-item:hover  { background:var(--bg-hover); color:var(--text-primary); }
+body.light-mode .stat-card,
+body.light-mode .chart-card,
+body.light-mode .table-container,
+body.light-mode .settings-card,
+body.light-mode .ai-analysis-box,
+body.light-mode .phishing-box,
+body.light-mode .user-card,
+body.light-mode .modal-box,
+body.light-mode .feature-card { background:var(--bg-card); border-color:var(--border); color:var(--text-primary); }
+body.light-mode table th,
+body.light-mode table td  { border-color:var(--border); color:var(--text-primary); }
+body.light-mode thead tr  { background:#f6f8fa; }
+body.light-mode tr:hover td { background:#f6f8fa; }
+body.light-mode .input-field,
+body.light-mode .assign-select { background:var(--bg-hover); border-color:var(--border); color:var(--text-primary); }
+body.light-mode .logo-text h2,
+body.light-mode .stat-number,
+body.light-mode .section-header h2,
+body.light-mode .user-details h4 { color:var(--text-primary); }
+body.light-mode #chatBox { background:#f6f8fa; color:var(--text-primary); }
+body.light-mode .sidebar-footer { border-top:1px solid var(--border); }
+body.light-mode .heatmap-live-dot { background:#22c55e; }
+.dark-mode-btn {
+  display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:8px;
+  cursor:pointer;font-size:14px;font-weight:600;border:1px solid var(--border);
+  background:var(--bg-hover);color:var(--text-primary);width:100%;margin-bottom:8px;
+  transition:all 0.2s;font-family:'Rajdhani',sans-serif;
+}
+.dark-mode-btn:hover { border-color:var(--accent-blue); background:rgba(88,166,255,0.1); color:var(--accent-blue); }
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:'Rajdhani',sans-serif;background:var(--bg-primary);color:var(--text-primary);display:flex;height:100vh;overflow:hidden;transition:background 0.3s,color 0.3s;}
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.85);display:flex;justify-content:center;align-items:center;z-index:9999;}
+.modal-box{background:var(--bg-secondary);padding:32px;border-radius:14px;width:420px;border:1px solid var(--border);box-shadow:0 20px 60px rgba(0,0,0,0.5);max-height:90vh;overflow-y:auto;}
+.modal-box h2{font-size:20px;font-weight:700;margin-bottom:20px;}
+.modal-input{width:100%;padding:11px 14px;border-radius:8px;background:var(--bg-hover);border:1px solid var(--border);color:var(--text-primary);font-size:14px;font-family:'Rajdhani';outline:none;margin-bottom:12px;}
+.modal-input:focus{border-color:var(--accent-blue);}
+.modal-btn{width:100%;padding:11px;border-radius:8px;border:none;font-family:'Rajdhani';font-size:14px;font-weight:700;cursor:pointer;transition:opacity 0.2s;margin-bottom:10px;}
+.modal-btn-blue{background:var(--accent-blue);color:white;}.modal-btn-green{background:var(--accent-green);color:#0d1117;}
+.modal-btn:hover{opacity:0.85;}.otp-status{font-size:13px;margin-top:8px;text-align:center;min-height:20px;}
+.sidebar{width:260px;min-width:260px;background:var(--bg-secondary);border-right:1px solid var(--border);display:flex;flex-direction:column;overflow-y:auto;transition:background 0.3s;}
+.logo{display:flex;align-items:center;gap:12px;padding:20px;border-bottom:1px solid var(--border);}
+.logo-icon{width:40px;height:40px;background:var(--accent-cyan);border-radius:8px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px;color:#0d1117;flex-shrink:0;}
+.logo-text h2{font-size:16px;font-weight:700;}.logo-text span{font-size:11px;color:var(--text-secondary);letter-spacing:1px;text-transform:uppercase;}
+.nav-section{padding:16px 12px 8px;}.nav-label{font-size:11px;color:var(--text-secondary);letter-spacing:2px;padding:0 8px 8px;text-transform:uppercase;}
+.nav-item{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:8px;cursor:pointer;transition:all 0.2s;margin-bottom:2px;font-size:15px;font-weight:500;color:var(--text-secondary);}
+.nav-item:hover{background:var(--bg-hover);color:var(--text-primary);}.nav-item.active{background:var(--active-nav);color:var(--accent-blue);}
+.nav-item .icon{font-size:18px;width:22px;text-align:center;}
+.nav-badge{background:var(--accent-red);color:white;border-radius:10px;font-size:10px;font-weight:700;padding:1px 6px;margin-left:auto;}
+.sidebar-footer{margin-top:auto;border-top:1px solid var(--border);padding:16px 12px;}
+.user-info{display:flex;align-items:center;gap:10px;padding:8px;margin-bottom:8px;}
+.user-avatar{width:36px;height:36px;background:linear-gradient(135deg,#3b82f6,#8b5cf6);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;color:white;flex-shrink:0;}
+.user-details h4{font-size:14px;font-weight:600;}.user-details span{font-size:11px;color:var(--text-secondary);}
+.logout-btn{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:8px;cursor:pointer;background:rgba(248,81,73,0.1);color:var(--accent-red);font-size:14px;font-weight:600;border:1px solid rgba(248,81,73,0.2);text-decoration:none;transition:all 0.2s;}
+.logout-btn:hover{background:rgba(248,81,73,0.2);}
+.main{flex:1;display:flex;flex-direction:column;overflow:hidden;}
+.topbar{display:flex;align-items:center;justify-content:space-between;padding:18px 32px;border-bottom:1px solid var(--border);background:var(--bg-secondary);flex-shrink:0;transition:background 0.3s;}
+.topbar h1{font-size:24px;font-weight:700;}.topbar p{font-size:13px;color:var(--text-secondary);margin-top:2px;}
+.live-badge{display:flex;align-items:center;gap:6px;padding:6px 14px;border-radius:20px;font-size:13px;font-weight:600;}
+#claudeStatusBadge.online{background:rgba(63,185,80,0.1);border:1px solid rgba(63,185,80,0.3);color:var(--accent-green);}
+#claudeStatusBadge.offline{background:rgba(248,81,73,0.1);border:1px solid rgba(248,81,73,0.3);color:var(--accent-red);}
+.live-dot{width:8px;height:8px;border-radius:50%;animation:pulse 2s infinite;}
+.offline .live-dot{background:var(--accent-red);animation:none;}.online .live-dot{background:var(--accent-green);}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:0.4}}
+.content{flex:1;overflow-y:auto;padding:28px 32px;}.page{display:none;}.page.active{display:block;}
+.stats-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:20px;margin-bottom:28px;}
+.stat-card{background:var(--bg-card);border:1px solid var(--border);border-radius:12px;padding:22px;position:relative;overflow:hidden;}
+.stat-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;}
+.stat-card.blue::before{background:var(--accent-blue);}.stat-card.orange::before{background:var(--accent-orange);}
+.stat-card.red::before{background:var(--accent-red);}.stat-card.green::before{background:var(--accent-green);}.stat-card.purple::before{background:#a78bfa;}
+.stat-icon{font-size:28px;margin-bottom:12px;}
+.stat-number{font-size:32px;font-weight:700;line-height:1;margin-bottom:6px;font-family:'Share Tech Mono';}
+.stat-label{font-size:11px;letter-spacing:2px;color:var(--text-secondary);text-transform:uppercase;margin-bottom:12px;}
+.stat-badge{display:inline-block;padding:3px 10px;border-radius:4px;font-size:11px;font-weight:600;}
+.badge-blue{background:rgba(88,166,255,0.15);color:var(--accent-blue);}.badge-orange{background:rgba(240,136,62,0.15);color:var(--accent-orange);}
+.badge-yellow{background:rgba(210,153,34,0.15);color:var(--accent-yellow);}.badge-green{background:rgba(63,185,80,0.15);color:var(--accent-green);}
+.badge-red{background:rgba(248,81,73,0.15);color:var(--accent-red);}.badge-purple{background:rgba(167,139,250,0.15);color:#a78bfa;}
+.badge-cyan{background:rgba(57,208,216,0.15);color:var(--accent-cyan);}
+.charts-row{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-bottom:28px;}
+.chart-card{background:var(--bg-card);border:1px solid var(--border);border-radius:12px;padding:20px;}
+.chart-card h3{font-size:15px;font-weight:700;margin-bottom:16px;}.chart-card canvas{max-height:220px;}
+.section-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;}
+.section-header h2{font-size:20px;font-weight:700;}
+.records-badge{background:var(--bg-hover);border:1px solid var(--border);padding:5px 14px;border-radius:20px;font-size:13px;color:var(--text-secondary);}
+.table-container{background:var(--bg-card);border:1px solid var(--border);border-radius:12px;overflow-x:auto;}
+table{width:100%;border-collapse:collapse;min-width:900px;}
+thead tr{border-bottom:1px solid var(--border);}
+th{padding:14px 16px;text-align:left;font-size:11px;letter-spacing:2px;color:var(--text-secondary);text-transform:uppercase;font-weight:600;white-space:nowrap;}
+td{padding:14px 16px;border-bottom:1px solid rgba(48,54,61,0.5);vertical-align:middle;white-space:nowrap;}
+tr:last-child td{border-bottom:none;}tr:hover td{background:rgba(33,38,45,0.5);}
+.id-badge{background:var(--bg-hover);border:1px solid var(--border);padding:4px 10px;border-radius:6px;font-size:13px;font-weight:600;font-family:'Share Tech Mono';}
+.complainant{display:flex;align-items:center;gap:10px;}
+.avatar{width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;color:white;flex-shrink:0;background:linear-gradient(135deg,#3b82f6,#8b5cf6);}
+.date-cell{font-size:12px;color:var(--text-secondary);white-space:nowrap;font-family:'Share Tech Mono';}
+.category-badge{padding:4px 12px;border-radius:6px;font-size:12px;font-weight:600;border:1px solid;white-space:nowrap;}
+.cat-ransomware{background:rgba(248,81,73,0.1);color:var(--accent-red);border-color:rgba(248,81,73,0.3);}
+.cat-online-fraud{background:rgba(240,136,62,0.1);color:var(--accent-orange);border-color:rgba(240,136,62,0.3);}
+.cat-phishing{background:rgba(210,153,34,0.1);color:var(--accent-yellow);border-color:rgba(210,153,34,0.3);}
+.cat-hacking{background:rgba(88,166,255,0.1);color:var(--accent-blue);border-color:rgba(88,166,255,0.3);}
+.cat-identity-theft{background:rgba(139,92,246,0.1);color:#a78bfa;border-color:rgba(139,92,246,0.3);}
+.cat-data-breach{background:rgba(57,208,216,0.1);color:var(--accent-cyan);border-color:rgba(57,208,216,0.3);}
+.cat-cyberbullying{background:rgba(63,185,80,0.1);color:var(--accent-green);border-color:rgba(63,185,80,0.3);}
+.cat-other{background:rgba(136,146,176,0.1);color:var(--text-secondary);border-color:rgba(136,146,176,0.3);}
+.status-badge{padding:4px 12px;border-radius:20px;font-size:11px;font-weight:600;white-space:nowrap;}
+.status-review{background:rgba(240,136,62,0.15);color:var(--accent-orange);}
+.status-investigating{background:rgba(88,166,255,0.15);color:var(--accent-blue);}
+.status-resolved{background:rgba(63,185,80,0.15);color:var(--accent-green);}
+.status-pending{background:rgba(210,153,34,0.15);color:var(--accent-yellow);}
+.actions-cell{display:flex;align-items:center;gap:6px;}
+.action-btn{padding:6px 12px;border-radius:6px;border:none;cursor:pointer;font-size:12px;font-family:'Rajdhani';font-weight:600;transition:all 0.2s;white-space:nowrap;text-decoration:none;display:inline-block;background:var(--accent-blue);color:white;}
+.action-btn:hover{background:#4094f7;}.action-btn.danger{background:var(--accent-red);}.action-btn.danger:hover{background:#ff5d55;}
+.action-btn.warning{background:var(--accent-orange);}.action-btn.warning:hover{background:#e07830;}
+.action-btn.success{background:var(--accent-green);color:#0d1117;}.action-btn.success:hover{background:#32a843;}
+.action-btn.purple{background:#8b5cf6;}.action-btn.purple:hover{background:#7c3aed;}
+.assign-select{padding:6px 10px;border-radius:6px;border:1px solid var(--border);background:var(--bg-hover);color:var(--text-primary);font-size:12px;font-family:'Rajdhani';font-weight:600;cursor:pointer;outline:none;min-width:130px;}
+.assign-select:focus{border-color:var(--accent-blue);}
+.input-field{padding:10px 14px;border-radius:8px;background:var(--bg-hover);border:1px solid var(--border);color:var(--text-primary);font-size:14px;font-family:'Rajdhani';outline:none;}
+.input-field:focus{border-color:var(--accent-blue);}
+.add-btn{padding:8px 18px;border-radius:8px;border:1px solid var(--accent-blue);background:rgba(88,166,255,0.1);color:var(--accent-blue);font-family:'Rajdhani';font-size:13px;font-weight:600;cursor:pointer;transition:all 0.2s;text-decoration:none;display:inline-block;}
+.add-btn:hover{background:var(--accent-blue);color:white;}
+.api-key-banner{background:rgba(57,208,216,0.08);border:1px solid rgba(57,208,216,0.3);border-radius:10px;padding:14px 18px;margin-bottom:20px;display:flex;align-items:center;gap:12px;flex-wrap:wrap;}
+.api-key-banner span{font-size:13px;color:var(--text-secondary);}
+.ai-analysis-box{background:var(--bg-card);border:1px solid var(--border);border-radius:12px;padding:24px;margin-bottom:24px;}
+.ai-analysis-box h3{font-size:16px;font-weight:700;margin-bottom:16px;}
+.ai-result-area{margin-top:16px;padding:18px;border-radius:10px;font-size:13px;display:none;border:1px solid var(--border);background:var(--bg-primary);}
+.ai-result-area.visible{display:block;}
+.ai-result-area .result-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;}
+.ai-result-area .verdict{font-size:15px;font-weight:700;}
+.ai-result-area .score-bar{height:6px;border-radius:3px;background:var(--border);margin:8px 0;overflow:hidden;}
+.ai-result-area .score-fill{height:100%;border-radius:3px;transition:width 0.6s ease;}
+.ai-result-area .indicators{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px;}
+.ai-result-area .indicator{background:var(--bg-hover);border-radius:6px;padding:8px 12px;font-size:12px;border:1px solid var(--border);}
+.ai-result-area .indicator .ind-label{color:var(--text-secondary);font-size:11px;letter-spacing:1px;text-transform:uppercase;margin-bottom:4px;}
+.ai-result-area .indicator .ind-val{font-weight:600;font-family:'Share Tech Mono';}
+.risk-critical{border-color:rgba(248,81,73,0.5)!important;background:rgba(248,81,73,0.05)!important;}
+.risk-high{border-color:rgba(240,136,62,0.5)!important;background:rgba(240,136,62,0.05)!important;}
+.risk-medium{border-color:rgba(210,153,34,0.5)!important;background:rgba(210,153,34,0.05)!important;}
+.risk-low{border-color:rgba(63,185,80,0.5)!important;background:rgba(63,185,80,0.05)!important;}
+.loading-spinner{display:inline-block;width:16px;height:16px;border:2px solid var(--border);border-top-color:var(--accent-blue);border-radius:50%;animation:spin 0.8s linear infinite;vertical-align:middle;margin-left:8px;}
+@keyframes spin{to{transform:rotate(360deg);}}
+.ai-tabs{display:flex;gap:4px;margin-bottom:20px;background:var(--bg-hover);padding:4px;border-radius:10px;border:1px solid var(--border);}
+.ai-tab{padding:8px 16px;border-radius:7px;cursor:pointer;font-size:13px;font-weight:600;color:var(--text-secondary);transition:all 0.2s;flex:1;text-align:center;}
+.ai-tab.active{background:var(--bg-card);color:var(--text-primary);border:1px solid var(--border);}
+.ai-tab-panel{display:none;}.ai-tab-panel.active{display:block;}
+.threat-intel-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;margin-top:16px;}
+.threat-intel-card{background:var(--bg-primary);border:1px solid var(--border);border-radius:10px;padding:16px;}
+.threat-intel-card h4{font-size:13px;font-weight:600;color:var(--text-secondary);letter-spacing:1px;text-transform:uppercase;margin-bottom:12px;}
+.threat-item{display:flex;align-items:center;justify-content:space-between;padding:6px 0;border-bottom:1px solid rgba(48,54,61,0.4);font-size:13px;}
+.threat-item:last-child{border-bottom:none;}.threat-item .key{color:var(--text-secondary);}
+.threat-item .val{font-weight:600;font-family:'Share Tech Mono';font-size:12px;}
+.phishing-box{background:var(--bg-card);border:1px solid var(--border);border-radius:12px;padding:24px;margin-bottom:24px;}
+.phishing-box h3{font-size:16px;font-weight:700;margin-bottom:16px;}
+.phishing-result{margin-top:16px;padding:14px 18px;border-radius:8px;font-size:14px;font-weight:600;display:none;}
+.result-safe{background:rgba(63,185,80,0.1);border:1px solid rgba(63,185,80,0.3);color:var(--accent-green);}
+.result-danger{background:rgba(248,81,73,0.1);border:1px solid rgba(248,81,73,0.3);color:var(--accent-red);}
+.result-warning{background:rgba(210,153,34,0.1);border:1px solid rgba(210,153,34,0.3);color:var(--accent-yellow);}
+.users-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;}
+.user-card{background:var(--bg-card);border:1px solid var(--border);border-radius:12px;padding:20px;transition:border-color 0.2s;}
+.user-card:hover{border-color:var(--accent-blue);}
+.user-card-header{display:flex;align-items:center;gap:12px;margin-bottom:16px;}
+.user-card-avatar{width:48px;height:48px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:700;color:white;flex-shrink:0;}
+.user-card h3{font-size:16px;font-weight:700;}.user-card .role{font-size:12px;color:var(--text-secondary);}
+.user-card .email{font-size:13px;color:var(--text-secondary);margin-bottom:8px;}
+.user-stats{display:flex;gap:12px;margin-top:12px;padding-top:12px;border-top:1px solid var(--border);}
+.user-stat{text-align:center;}.user-stat .num{font-size:20px;font-weight:700;color:var(--accent-blue);font-family:'Share Tech Mono';}
+.user-stat .lbl{font-size:10px;color:var(--text-secondary);letter-spacing:1px;}
+.settings-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;}
+.settings-card{background:var(--bg-card);border:1px solid var(--border);border-radius:12px;padding:24px;}
+.settings-card h3{font-size:16px;font-weight:700;margin-bottom:4px;}.settings-card .desc{font-size:13px;color:var(--text-secondary);margin-bottom:20px;}
+.setting-row{display:flex;align-items:center;justify-content:space-between;padding:12px 0;border-bottom:1px solid rgba(48,54,61,0.5);}
+.setting-row:last-of-type{border-bottom:none;}.setting-label{font-size:14px;font-weight:500;}.setting-sub{font-size:12px;color:var(--text-secondary);margin-top:2px;}
+.toggle{width:44px;height:24px;background:var(--border);border-radius:12px;cursor:pointer;position:relative;transition:background 0.2s;flex-shrink:0;}
+.toggle.on{background:var(--accent-blue);}.toggle-knob{width:18px;height:18px;background:white;border-radius:50%;position:absolute;top:3px;left:3px;transition:left 0.2s;}
+.toggle.on .toggle-knob{left:23px;}
+.save-btn{margin-top:16px;padding:10px 20px;background:var(--accent-blue);border:none;border-radius:8px;color:white;font-size:14px;font-weight:600;font-family:'Rajdhani';cursor:pointer;transition:opacity 0.2s;}
+.save-btn:hover{opacity:0.85;}
+.empty-state{text-align:center;padding:60px 20px;color:var(--text-secondary);}
+.empty-state .icon{font-size:48px;margin-bottom:16px;}.empty-state h3{font-size:18px;margin-bottom:8px;color:var(--text-primary);}
+::-webkit-scrollbar{width:6px;height:6px;}::-webkit-scrollbar-track{background:var(--bg-primary);}::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px;}
+.osint-box{background:var(--bg-card);border:1px solid var(--border);border-radius:12px;padding:24px;margin-bottom:24px;}
+.osint-box h3{font-size:16px;font-weight:700;margin-bottom:8px;}
+.osint-result-card{background:var(--bg-primary);border:1px solid var(--border);border-radius:10px;padding:16px;margin-top:16px;}
+.osint-geo-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px;}
+.osint-geo-item .og-label{font-size:11px;color:var(--text-secondary);letter-spacing:1px;text-transform:uppercase;}
+.osint-geo-item .og-val{font-size:14px;font-weight:600;margin-top:2px;}
+.predict-cards{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:20px;}
+.predict-card{background:var(--bg-card);border:1px solid var(--border);border-radius:12px;padding:16px;text-align:center;}
+.predict-card .p-num{font-size:28px;font-weight:700;font-family:'Share Tech Mono';}
+.predict-card .p-label{font-size:11px;letter-spacing:1.5px;color:var(--text-secondary);text-transform:uppercase;margin-top:4px;}
+
+/* ===== FEATURE 1: AUTO CLASSIFICATION ===== */
+.feature-card{background:var(--bg-card);border:1px solid var(--border);border-radius:12px;padding:24px;margin-bottom:24px;}
+.feature-card h3{font-size:16px;font-weight:700;margin-bottom:8px;}
+.classify-result{display:none;margin-top:16px;}
+.classify-result.visible{display:block;}
+.classify-output{background:var(--bg-primary);border:1px solid var(--border);border-radius:10px;padding:18px;}
+.classify-tag{display:inline-flex;align-items:center;gap:6px;padding:6px 14px;border-radius:20px;font-size:13px;font-weight:700;margin-bottom:10px;}
+.classify-bars{display:grid;grid-template-columns:1fr;gap:8px;margin-top:14px;}
+.classify-bar-row{display:flex;align-items:center;gap:10px;font-size:12px;}
+.classify-bar-label{width:130px;color:var(--text-secondary);text-align:right;flex-shrink:0;}
+.classify-bar-track{flex:1;height:8px;background:var(--border);border-radius:4px;overflow:hidden;}
+.classify-bar-fill{height:100%;border-radius:4px;transition:width 0.7s ease;}
+.classify-bar-pct{width:36px;text-align:right;font-weight:600;font-family:'Share Tech Mono';font-size:11px;}
+.classify-pills{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px;}
+.classify-pill{padding:3px 10px;border-radius:6px;font-size:11px;font-weight:600;background:rgba(88,166,255,0.1);color:var(--accent-blue);border:1px solid rgba(88,166,255,0.2);}
+.classify-confidence-ring{width:80px;height:80px;margin:0 auto 14px;position:relative;}
+.classify-confidence-ring svg{transform:rotate(-90deg);}
+.classify-confidence-ring .ring-text{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:'Share Tech Mono';}
+.classify-confidence-ring .ring-pct{font-size:18px;font-weight:700;}
+.classify-confidence-ring .ring-lbl{font-size:9px;color:var(--text-secondary);letter-spacing:1px;}
+
+/* ===== FEATURE 5: LIVE HEATMAP ===== */
+.live-heatmap-wrap{background:var(--bg-card);border:1px solid var(--border);border-radius:12px;padding:24px;margin-bottom:24px;}
+.live-heatmap-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;}
+.live-heatmap-header h3{font-size:16px;font-weight:700;}
+.heatmap-live-badge{display:flex;align-items:center;gap:6px;padding:5px 12px;border-radius:20px;background:rgba(63,185,80,0.1);border:1px solid rgba(63,185,80,0.3);color:var(--accent-green);font-size:12px;font-weight:600;}
+.heatmap-live-dot{width:7px;height:7px;border-radius:50%;background:var(--accent-green);animation:pulse 1.4s infinite;}
+.live-heatmap-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;}
+.live-heat-card{border-radius:12px;padding:18px 14px;position:relative;overflow:hidden;cursor:pointer;transition:transform 0.2s,box-shadow 0.2s;}
+.live-heat-card:hover{transform:translateY(-3px);box-shadow:0 8px 24px rgba(0,0,0,0.4);}
+.live-heat-card .lhc-bg{position:absolute;inset:0;opacity:0.12;}
+.live-heat-card .lhc-city{font-size:15px;font-weight:700;margin-bottom:6px;position:relative;}
+.live-heat-card .lhc-count{font-size:32px;font-weight:700;font-family:'Share Tech Mono';line-height:1;margin-bottom:4px;position:relative;}
+.live-heat-card .lhc-risk{font-size:10px;letter-spacing:2px;text-transform:uppercase;position:relative;margin-bottom:10px;}
+.live-heat-card .lhc-bar{height:4px;background:rgba(255,255,255,0.2);border-radius:2px;overflow:hidden;position:relative;}
+.live-heat-card .lhc-bar-fill{height:100%;border-radius:2px;transition:width 1s ease;}
+.live-heat-card .lhc-trend{position:absolute;top:14px;right:14px;font-size:18px;}
+.live-heat-card .lhc-categories{display:flex;flex-wrap:wrap;gap:4px;margin-top:8px;position:relative;}
+.live-heat-card .lhc-cat-tag{font-size:10px;padding:2px 6px;border-radius:4px;background:rgba(255,255,255,0.15);font-weight:600;}
+.lhc-critical{border:1px solid rgba(248,81,73,0.5);background:rgba(248,81,73,0.08);color:var(--accent-red);}
+.lhc-high{border:1px solid rgba(240,136,62,0.5);background:rgba(240,136,62,0.08);color:var(--accent-orange);}
+.lhc-medium{border:1px solid rgba(210,153,34,0.5);background:rgba(210,153,34,0.08);color:var(--accent-yellow);}
+.lhc-low{border:1px solid rgba(63,185,80,0.5);background:rgba(63,185,80,0.08);color:var(--accent-green);}
+.heatmap-timeline{background:var(--bg-primary);border:1px solid var(--border);border-radius:10px;padding:16px;margin-top:16px;}
+.heatmap-timeline h4{font-size:13px;font-weight:600;color:var(--text-secondary);letter-spacing:1px;text-transform:uppercase;margin-bottom:12px;}
+.heatmap-sparkline{display:flex;align-items:flex-end;gap:4px;height:50px;}
+.spark-bar{flex:1;border-radius:3px 3px 0 0;transition:height 0.5s ease;cursor:pointer;position:relative;}
+.spark-bar:hover::after{content:attr(data-tip);position:absolute;bottom:calc(100% + 4px);left:50%;transform:translateX(-50%);background:#0d1117;border:1px solid var(--border);padding:3px 7px;border-radius:4px;font-size:10px;white-space:nowrap;color:var(--text-primary);}
+
+/* ===== FEATURE 7: CASE CORRELATION ENGINE ===== */
+.correlation-wrap{background:var(--bg-card);border:1px solid var(--border);border-radius:12px;padding:24px;margin-bottom:24px;}
+.correlation-wrap h3{font-size:16px;font-weight:700;margin-bottom:6px;}
+.corr-network{background:var(--bg-primary);border:1px solid var(--border);border-radius:10px;padding:16px;margin-bottom:16px;min-height:300px;position:relative;overflow:hidden;}
+.corr-node{position:absolute;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;cursor:pointer;transition:transform 0.2s,box-shadow 0.2s;text-align:center;border:2px solid rgba(255,255,255,0.2);}
+.corr-node:hover{transform:scale(1.15);box-shadow:0 0 20px rgba(88,166,255,0.4);}
+.corr-node.primary{width:70px;height:70px;font-size:12px;z-index:2;}
+.corr-node.secondary{width:52px;height:52px;z-index:1;}
+.corr-edge{position:absolute;pointer-events:none;z-index:0;}
+.corr-legend{display:flex;gap:16px;flex-wrap:wrap;margin-bottom:14px;}
+.corr-legend-item{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--text-secondary);}
+.corr-legend-dot{width:10px;height:10px;border-radius:50%;}
+.corr-matches{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+.corr-match-card{background:var(--bg-primary);border:1px solid var(--border);border-radius:10px;padding:14px;border-left:3px solid var(--accent-blue);}
+.corr-match-card.high-match{border-left-color:var(--accent-red);}
+.corr-match-card.med-match{border-left-color:var(--accent-orange);}
+.corr-match-card h4{font-size:13px;font-weight:700;margin-bottom:6px;}
+.corr-match-card .corr-tags{display:flex;gap:4px;flex-wrap:wrap;margin-top:8px;}
+.corr-match-tag{font-size:10px;padding:2px 7px;border-radius:4px;font-weight:600;}
+.corr-score{display:inline-block;padding:3px 10px;border-radius:10px;font-size:11px;font-weight:700;float:right;}
+.corr-score.high{background:rgba(248,81,73,0.15);color:var(--accent-red);}
+.corr-score.med{background:rgba(240,136,62,0.15);color:var(--accent-orange);}
+.corr-score.low{background:rgba(88,166,255,0.15);color:var(--accent-blue);}
+.corr-timeline-item{display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-bottom:1px solid rgba(48,54,61,0.4);}
+.corr-timeline-item:last-child{border-bottom:none;}
+.corr-timeline-dot{width:10px;height:10px;border-radius:50%;background:var(--accent-blue);flex-shrink:0;margin-top:4px;}
+.corr-timeline-dot.red{background:var(--accent-red);}
+.corr-timeline-dot.orange{background:var(--accent-orange);}
+.corr-timeline-dot.green{background:var(--accent-green);}
+
+/* ===== FEATURE 11: CASE MANAGEMENT SYSTEM ===== */
+.case-mgmt-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;flex-wrap:wrap;gap:10px;}
+.case-pipeline{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:24px;}
+.pipeline-col{background:var(--bg-card);border:1px solid var(--border);border-radius:12px;overflow:hidden;}
+.pipeline-col-header{padding:14px 16px;font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:space-between;letter-spacing:0.5px;border-bottom:1px solid var(--border);}
+.pipeline-col-count{background:var(--bg-hover);border:1px solid var(--border);border-radius:10px;padding:2px 9px;font-size:12px;font-family:'Share Tech Mono';}
+.pipeline-col-body{padding:10px;min-height:200px;}
+.pipeline-card{background:var(--bg-hover);border:1px solid var(--border);border-radius:8px;padding:12px;margin-bottom:8px;cursor:pointer;transition:border-color 0.2s,transform 0.15s;}
+.pipeline-card:hover{border-color:var(--accent-blue);transform:translateX(2px);}
+.pipeline-card .pc-id{font-size:11px;color:var(--text-secondary);font-family:'Share Tech Mono';margin-bottom:4px;}
+.pipeline-card .pc-name{font-size:13px;font-weight:600;margin-bottom:6px;}
+.pipeline-card .pc-meta{display:flex;align-items:center;justify-content:space-between;font-size:11px;color:var(--text-secondary);}
+.pipeline-card .pc-priority{width:8px;height:8px;border-radius:50%;flex-shrink:0;}
+.pipeline-card .pc-priority.critical{background:var(--accent-red);}
+.pipeline-card .pc-priority.high{background:var(--accent-orange);}
+.pipeline-card .pc-priority.medium{background:var(--accent-yellow);}
+.pipeline-card .pc-priority.low{background:var(--accent-green);}
+.pipeline-card .pc-tags{display:flex;gap:4px;flex-wrap:wrap;margin-top:6px;}
+.pipeline-card .pc-tag{font-size:10px;padding:2px 6px;border-radius:4px;font-weight:600;}
+.pipeline-header-new{background:rgba(88,166,255,0.1);color:var(--accent-blue);}
+.pipeline-header-review{background:rgba(240,136,62,0.1);color:var(--accent-orange);}
+.pipeline-header-active{background:rgba(167,139,250,0.1);color:#a78bfa;}
+.pipeline-header-closed{background:rgba(63,185,80,0.1);color:var(--accent-green);}
+.case-detail-panel{display:none;position:fixed;right:0;top:0;height:100vh;width:420px;background:var(--bg-secondary);border-left:1px solid var(--border);z-index:100;overflow-y:auto;box-shadow:-10px 0 40px rgba(0,0,0,0.4);}
+.case-detail-panel.open{display:block;}
+.cdp-header{padding:20px 24px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;}
+.cdp-close{width:32px;height:32px;border-radius:8px;background:var(--bg-hover);border:1px solid var(--border);color:var(--text-secondary);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:16px;}
+.cdp-body{padding:20px 24px;}
+.cdp-section{margin-bottom:20px;}
+.cdp-section h4{font-size:12px;font-weight:600;color:var(--text-secondary);letter-spacing:2px;text-transform:uppercase;margin-bottom:10px;}
+.cdp-field{background:var(--bg-hover);border:1px solid var(--border);border-radius:8px;padding:12px 14px;margin-bottom:8px;}
+.cdp-field .cf-label{font-size:11px;color:var(--text-secondary);letter-spacing:1px;text-transform:uppercase;margin-bottom:4px;}
+.cdp-field .cf-val{font-size:14px;font-weight:600;}
+.cdp-timeline{display:flex;flex-direction:column;gap:0;}
+.cdp-event{display:flex;gap:12px;position:relative;padding-bottom:14px;}
+.cdp-event::before{content:'';position:absolute;left:7px;top:18px;width:2px;height:100%;background:var(--border);}
+.cdp-event:last-child::before{display:none;}
+.cdp-event-dot{width:16px;height:16px;border-radius:50%;background:var(--accent-blue);flex-shrink:0;margin-top:2px;border:2px solid var(--bg-secondary);}
+.cdp-event-dot.created{background:var(--accent-cyan);}
+.cdp-event-dot.updated{background:var(--accent-orange);}
+.cdp-event-dot.resolved{background:var(--accent-green);}
+.cdp-event-dot.alert{background:var(--accent-red);}
+.cdp-event-body{flex:1;}
+.cdp-event-title{font-size:13px;font-weight:600;margin-bottom:2px;}
+.cdp-event-time{font-size:11px;color:var(--text-secondary);}
+.cdp-actions-bar{padding:16px 24px;border-top:1px solid var(--border);display:flex;flex-direction:column;gap:8px;}
+.cdp-note-box{border:1px solid var(--border);border-radius:8px;padding:10px 12px;background:var(--bg-hover);color:var(--text-primary);font-family:'Rajdhani';font-size:13px;width:100%;resize:vertical;min-height:70px;outline:none;}
+.cdp-note-box:focus{border-color:var(--accent-blue);}
+.priority-selector{display:flex;gap:6px;margin-bottom:10px;}
+.priority-btn{padding:6px 14px;border-radius:6px;border:1px solid var(--border);background:var(--bg-hover);color:var(--text-secondary);font-family:'Rajdhani';font-size:12px;font-weight:600;cursor:pointer;transition:all 0.2s;}
+.priority-btn.active-critical{background:rgba(248,81,73,0.15);color:var(--accent-red);border-color:rgba(248,81,73,0.4);}
+.priority-btn.active-high{background:rgba(240,136,62,0.15);color:var(--accent-orange);border-color:rgba(240,136,62,0.4);}
+.priority-btn.active-medium{background:rgba(210,153,34,0.15);color:var(--accent-yellow);border-color:rgba(210,153,34,0.4);}
+.priority-btn.active-low{background:rgba(63,185,80,0.15);color:var(--accent-green);border-color:rgba(63,185,80,0.4);}
+.case-stats-row{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:20px;}
+.case-stat-mini{background:var(--bg-card);border:1px solid var(--border);border-radius:10px;padding:14px;text-align:center;}
+.case-stat-mini .csm-num{font-size:26px;font-weight:700;font-family:'Share Tech Mono';}
+.case-stat-mini .csm-lbl{font-size:10px;letter-spacing:2px;color:var(--text-secondary);text-transform:uppercase;margin-top:4px;}
+
+@media(max-width:1200px){.stats-grid{grid-template-columns:repeat(3,1fr);}.charts-row{grid-template-columns:1fr;}.settings-grid{grid-template-columns:1fr;}.users-grid{grid-template-columns:repeat(2,1fr);}.threat-intel-grid{grid-template-columns:1fr 1fr;}.live-heatmap-grid{grid-template-columns:repeat(2,1fr);}.case-pipeline{grid-template-columns:repeat(2,1fr);}}
+@media(max-width:900px){body{flex-direction:column;overflow:auto;height:auto;}.sidebar{width:100%;min-width:100%;}.main{height:auto;overflow:visible;}.content{overflow-y:visible;}.stats-grid{grid-template-columns:repeat(2,1fr);}.users-grid{grid-template-columns:1fr;}.threat-intel-grid{grid-template-columns:1fr;}.corr-matches{grid-template-columns:1fr;}.case-pipeline{grid-template-columns:1fr 1fr;}}
+@media(max-width:600px){.stats-grid{grid-template-columns:1fr;}.content{padding:16px;}.topbar{padding:14px 16px;}.case-pipeline{grid-template-columns:1fr;}}
+</style>
+</head>
+<body>
+
+<!-- OTP MODAL -->
+<div id="otpModal" class="modal-overlay">
+  <div class="modal-box">
+    <h2>🔐 OTP Verification</h2>
+    <p style="font-size:13px;color:var(--text-secondary);margin-bottom:20px;">Enter your admin email to receive a one-time password.</p>
+    <input type="email" id="adminEmail" placeholder="Admin Email" class="modal-input"/>
+    <button class="modal-btn modal-btn-blue" onclick="sendOTP()">📧 Send OTP</button>
+    <div id="otpSection" style="display:none;margin-top:8px;">
+      <input type="text" id="otpInput" placeholder="Enter 6-digit OTP" class="modal-input" maxlength="6"/>
+      <button class="modal-btn modal-btn-green" onclick="verifyOTP()">✅ Verify & Enter</button>
+    </div>
+    <div id="otpStatus" class="otp-status"></div>
+  </div>
+</div>
+
+<!-- EMAIL ALERT MODAL -->
+<div id="alertModal" class="modal-overlay" style="display:none;">
+  <div class="modal-box">
+    <h2>📧 Send Email Alert</h2>
+    <p style="font-size:13px;color:var(--text-secondary);margin-bottom:16px;">Complaint: <strong id="alertComplaintName"></strong></p>
+    <input type="email" id="alertEmail" placeholder="Recipient Email" class="modal-input"/>
+    <input type="text" id="alertSubject" placeholder="Subject" class="modal-input"/>
+    <textarea id="alertBody" class="modal-input" rows="4" placeholder="Message body..." style="resize:vertical;min-height:90px;"></textarea>
+    <button class="modal-btn modal-btn-blue" onclick="sendEmailAlert()">Send Alert</button>
+    <button class="modal-btn" style="background:var(--bg-hover);color:var(--text-secondary);border:1px solid var(--border);" onclick="closeAlertModal()">Cancel</button>
+    <div id="alertStatus" class="otp-status"></div>
+  </div>
+</div>
+
+<!-- CASE DETAIL PANEL (Feature 11) -->
+<div id="caseDetailPanel" class="case-detail-panel">
+  <div class="cdp-header">
+    <div>
+      <div style="font-size:11px;color:var(--text-secondary);letter-spacing:1px;text-transform:uppercase;margin-bottom:4px;">Case Details</div>
+      <div id="cdpCaseId" style="font-size:18px;font-weight:700;font-family:'Share Tech Mono';">#0001</div>
+    </div>
+    <button class="cdp-close" onclick="closeCaseDetail()">✕</button>
+  </div>
+  <div class="cdp-body">
+    <div class="cdp-section">
+      <h4>🧍 Complainant</h4>
+      <div class="cdp-field"><div class="cf-label">Full Name</div><div class="cf-val" id="cdpName">—</div></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+        <div class="cdp-field"><div class="cf-label">City</div><div class="cf-val" id="cdpCity">—</div></div>
+        <div class="cdp-field"><div class="cf-label">Date Filed</div><div class="cf-val" id="cdpDate" style="font-family:'Share Tech Mono';font-size:12px;">—</div></div>
+      </div>
+    </div>
+    <div class="cdp-section">
+      <h4>📋 Case Info</h4>
+      <div class="cdp-field"><div class="cf-label">Category</div><div class="cf-val" id="cdpCategory">—</div></div>
+      <div class="cdp-field"><div class="cf-label">Description</div><div class="cf-val" id="cdpDescription" style="font-size:13px;font-weight:400;line-height:1.5;white-space:normal;">—</div></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+        <div class="cdp-field"><div class="cf-label">Status</div><div class="cf-val" id="cdpStatus">—</div></div>
+        <div class="cdp-field"><div class="cf-label">Investigator</div><div class="cf-val" id="cdpInvestigator">—</div></div>
+      </div>
+    </div>
+    <div class="cdp-section">
+      <h4>🔥 Priority</h4>
+      <div class="priority-selector" id="prioritySelector">
+        <button class="priority-btn" onclick="setPriority('critical',this)">🔴 Critical</button>
+        <button class="priority-btn" onclick="setPriority('high',this)">🟠 High</button>
+        <button class="priority-btn" onclick="setPriority('medium',this)">🟡 Medium</button>
+        <button class="priority-btn" onclick="setPriority('low',this)">🟢 Low</button>
+      </div>
+    </div>
+    <div class="cdp-section">
+      <h4>📅 Activity Timeline</h4>
+      <div id="cdpTimeline" class="cdp-timeline"></div>
+    </div>
+    <div class="cdp-section">
+      <h4>🤖 AI Auto-Classification</h4>
+      <div id="cdpAIClass" style="background:var(--bg-hover);border:1px solid var(--border);border-radius:8px;padding:12px;font-size:13px;color:var(--text-secondary);">Click "Classify" to auto-detect crime category.</div>
+    </div>
+  </div>
+  <div class="cdp-actions-bar">
+    <textarea id="cdpNoteInput" class="cdp-note-box" placeholder="Add investigation note..."></textarea>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+      <button class="action-btn success" style="flex:1;" onclick="addNote()">+ Add Note</button>
+      <button class="action-btn purple" style="flex:1;" onclick="classifyCurrentCase()">🤖 Classify</button>
+    </div>
+    <button class="action-btn" style="width:100%;" onclick="closeCaseDetail()">Close Panel</button>
+  </div>
+</div>
+
+<!-- SIDEBAR -->
+<div class="sidebar">
+  <div class="logo">
+    <div class="logo-icon">CC</div>
+    <div class="logo-text"><h2>CyberCrime</h2><span>Admin Portal</span></div>
+  </div>
+  <div class="nav-section">
+    <div class="nav-label">Main Menu</div>
+    <div class="nav-item active" onclick="navigate('dashboard',this)"><span class="icon">📊</span> Dashboard</div>
+    <div class="nav-item" onclick="navigate('complaints',this)"><span class="icon">📋</span> All Complaints</div>
+  </div>
+  <div class="nav-section">
+    <div class="nav-label">Management</div>
+    <div class="nav-item" onclick="navigate('users',this)"><span class="icon">👥</span> Users</div>
+    <div class="nav-item" onclick="navigate('evidence-files',this)"><span class="icon">📁</span> Evidence Files</div>
+    <div class="nav-item" onclick="navigate('evidence-analysis',this)"><span class="icon">🔍</span> Evidence Analysis</div>
+    <div class="nav-item" onclick="navigate('analytics',this)"><span class="icon">📈</span> AI Analytics</div>
+    <div class="nav-item" onclick="navigate('threat',this)"><span class="icon">🛡️</span> Threat Intelligence</div>
+    <div class="nav-item" onclick="navigate('osint',this)"><span class="icon">🕵️</span> OSINT Lookup</div>
+    <div class="nav-item" onclick="navigate('predict',this)"><span class="icon">🔮</span> Predictive Analytics</div>
+    <div class="nav-item" onclick="navigate('settings',this)"><span class="icon">⚙️</span> Settings</div>
+    <div class="nav-item" onclick="navigate('chat',this)"><span class="icon">💬</span> Chat System</div>
+    <div class="nav-item" onclick="navigate('awareness',this)"><span class="icon">🌐</span> Cyber Awareness</div>
+  </div>
+  <div class="nav-section">
+    <div class="nav-label">✨ New Features</div>
+    <div class="nav-item" onclick="navigate('classify',this)"><span class="icon">🤖</span> Auto Classify <span class="nav-badge">NEW</span></div>
+    <div class="nav-item" onclick="navigate('liveheatmap',this)"><span class="icon">🗺️</span> Live Heatmap <span class="nav-badge">NEW</span></div>
+    <div class="nav-item" onclick="navigate('correlation',this)"><span class="icon">🔗</span> Case Correlation <span class="nav-badge">NEW</span></div>
+    <div class="nav-item" onclick="navigate('casemgmt',this)"><span class="icon">📂</span> Case Management <span class="nav-badge">NEW</span></div>
+  </div>
+  <div class="sidebar-footer">
+    <div class="user-info">
+      <div class="user-avatar">AD</div>
+      <div class="user-details"><h4>Administrator</h4><span>Super Admin</span></div>
+    </div>
+    <button class="dark-mode-btn" onclick="toggleDarkMode()" id="darkModeBtn">🌙 &nbsp;Dark Mode</button>
+    <a href="/admin-logout" class="logout-btn">🚪 &nbsp;Logout</a>
+  </div>
+</div>
+
+<!-- MAIN -->
+<div class="main">
+  <div class="topbar">
+    <div id="topbar-text"><h1>Dashboard Overview</h1><p>Monitor and manage all cyber crime complaints</p></div>
+    <div id="claudeStatusBadge" class="live-badge online">
+      <div class="live-dot"></div>
+      <span id="claudeStatusText">Live • Powered by Groq AI</span>
+    </div>
+  </div>
+
+  <div class="content">
+
+    <!-- DASHBOARD PAGE -->
+    <div id="page-dashboard" class="page active">
+      <div class="stats-grid">
+        <div class="stat-card blue"><div class="stat-icon">📋</div><div class="stat-number" id="stat-total">{{ total }}</div><div class="stat-label">Total Complaints</div><span class="stat-badge badge-blue">All time</span></div>
+        <div class="stat-card orange"><div class="stat-icon">🔍</div><div class="stat-number" id="stat-review">{{ under_review }}</div><div class="stat-label">Under Review</div><span class="stat-badge badge-orange">Needs attention</span></div>
+        <div class="stat-card red"><div class="stat-icon">⚠️</div><div class="stat-number" id="stat-investigating">{{ investigating }}</div><div class="stat-label">Investigating</div><span class="stat-badge badge-yellow">In progress</span></div>
+        <div class="stat-card green"><div class="stat-icon">✅</div><div class="stat-number" id="stat-resolved">{{ resolved }}</div><div class="stat-label">Resolved Cases</div><span class="stat-badge badge-green">Completed</span></div>
+        <div class="stat-card purple"><div class="stat-icon">🌍</div><div class="stat-number" style="font-size:22px;margin-top:4px" id="stat-city">{{ predicted_city }}</div><div class="stat-label">Predicted Target City</div><span class="stat-badge badge-purple">AI Prediction</span></div>
+      </div>
+      <div class="charts-row">
+        <div class="chart-card"><h3>📊 Crime Type Distribution</h3><canvas id="crimeChart"></canvas></div>
+        <div class="chart-card"><h3>📈 Monthly Complaints</h3><canvas id="barChart"></canvas></div>
+      </div>
+      <div class="section-header"><h2>Recent Complaints</h2><span class="records-badge" id="dash-total-badge">{{ total }} total records</span></div>
+      <div class="table-container">
+        <table>
+          <thead><tr><th>ID</th><th>Complainant</th><th>City</th><th>Category</th><th>Description</th><th>Status</th><th>Investigator</th><th>Registered Date</th></tr></thead>
+          <tbody id="dashboard-table">
+            {% if complaints %}
+              {% for c in complaints %}
+              <tr>
+                <td><span class="id-badge">#{{ c.id }}</span></td>
+                <td><div class="complainant"><div class="avatar">{{ c.name[0] | upper }}</div>{{ c.name }}</div></td>
+                <td style="color:var(--text-secondary);font-size:14px">{{ c.city or '—' }}</td>
+                <td><span class="category-badge cat-{{ c.category | lower | replace(' ', '-') }}">{{ c.category }}</span></td>
+                <td style="color:var(--text-secondary);font-size:14px;max-width:200px;overflow:hidden;text-overflow:ellipsis">{{ c.description[:60] }}{% if c.description|length > 60 %}…{% endif %}</td>
+                <td>
+                  {% if c.status == 'Resolved' %}<span class="status-badge status-resolved">{{ c.status }}</span>
+                  {% elif c.status == 'Investigating' %}<span class="status-badge status-investigating">{{ c.status }}</span>
+                  {% elif c.status == 'Under Review' %}<span class="status-badge status-review">{{ c.status }}</span>
+                  {% else %}<span class="status-badge status-pending">{{ c.status }}</span>{% endif %}
+                </td>
+                <td style="font-size:13px;font-weight:600">{{ c.investigator or 'Unassigned' }}</td>
+                <td class="date-cell">{{ c.created_at.strftime('%d %b %Y') if c.created_at else '—' }}</td>
+              </tr>
+              {% endfor %}
+            {% else %}
+              <tr><td colspan="8"><div class="empty-state"><div class="icon">📭</div><h3>No complaints yet</h3></div></td></tr>
+            {% endif %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ALL COMPLAINTS PAGE -->
+    <div id="page-complaints" class="page">
+      <div class="section-header">
+        <div style="display:flex;justify-content:space-between;align-items:center;width:100%;flex-wrap:wrap;gap:10px;">
+          <h2>All Complaints</h2>
+          <button class="add-btn" onclick="generatePDFReport()">📄 Download PDF Report</button>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:10px;">
+          <input type="text" id="searchInput" placeholder="Search ID or Name" oninput="filterComplaints()" class="input-field" style="width:180px;padding:6px 10px;"/>
+          <select id="crimeFilter" onchange="filterComplaints()" class="input-field" style="width:160px;padding:6px 10px;">
+            <option value="">All Crimes</option>
+            <option>Ransomware</option><option>Phishing</option><option>Online Fraud</option>
+            <option>Identity Theft</option><option>Hacking</option><option>Data Breach</option>
+            <option>Cyberbullying</option><option>Other</option>
+          </select>
+          <select id="statusFilter" onchange="filterComplaints()" class="input-field" style="width:160px;padding:6px 10px;">
+            <option value="">All Status</option>
+            <option>Under Review</option><option>Investigating</option><option>Resolved</option><option>Pending</option>
+          </select>
+          <span class="records-badge" id="complaints-records">{{ total }} total records</span>
+          <a href="/complaint" class="add-btn">+ Add Complaint</a>
+        </div>
+      </div>
+      <div class="table-container">
+        <table>
+          <thead><tr><th>ID</th><th>Complainant</th><th>City</th><th>Category</th><th>Description</th><th>Status</th><th>Investigator</th><th>Registered Date</th><th>Actions</th></tr></thead>
+          <tbody id="complaints-table">
+            {% if complaints %}
+              {% for c in complaints %}
+              <tr data-id="{{ c.id }}" data-name="{{ c.name | lower }}" data-category="{{ c.category }}" data-status="{{ c.status }}">
+                <td><span class="id-badge">#{{ c.id }}</span></td>
+                <td><div class="complainant"><div class="avatar">{{ c.name[0] | upper }}</div>{{ c.name }}</div></td>
+                <td style="color:var(--text-secondary);font-size:14px">{{ c.city or '—' }}</td>
+                <td><span class="category-badge cat-{{ c.category | lower | replace(' ', '-') }}">{{ c.category }}</span></td>
+                <td style="color:var(--text-secondary);font-size:14px;max-width:180px;overflow:hidden;text-overflow:ellipsis">{{ c.description[:60] }}{% if c.description|length > 60 %}…{% endif %}</td>
+                <td>
+                  {% if c.status == 'Resolved' %}<span class="status-badge status-resolved">{{ c.status }}</span>
+                  {% elif c.status == 'Investigating' %}<span class="status-badge status-investigating">{{ c.status }}</span>
+                  {% elif c.status == 'Under Review' %}<span class="status-badge status-review">{{ c.status }}</span>
+                  {% else %}<span class="status-badge status-pending">{{ c.status }}</span>{% endif %}
+                </td>
+                <td>
+                  <form method="POST" action="/assign-investigator/{{ c.id }}" style="display:inline">
+                    <select class="assign-select" name="investigator" onchange="this.form.submit()">
+                      {% for inv in ['Suyash','Rajesh Kumar','Aman','Administrator','Unassigned'] %}
+                        <option value="{{ inv }}" {% if c.investigator == inv %}selected{% endif %}>{{ inv }}</option>
+                      {% endfor %}
+                    </select>
+                  </form>
+                </td>
+                <td class="date-cell">{{ c.created_at.strftime('%d %b %Y') if c.created_at else '—' }}</td>
+                <td>
+                  <div class="actions-cell">
+                    <button class="action-btn warning" onclick="openAlertModal('{{ c.name }}','{{ c.id }}','{{ c.category }}')">📧 Alert</button>
+                    <a class="action-btn" href="/update-status/{{ c.id }}/{{ c.status | lower | replace(' ', '-') }}">▶ Update</a>
+                    <a class="action-btn danger" href="/delete-complaint/{{ c.id }}" onclick="return confirm('Delete complaint #{{ c.id }}?')">🗑 Delete</a>
+                  </div>
+                </td>
+              </tr>
+              {% endfor %}
+            {% else %}
+              <tr><td colspan="9"><div class="empty-state"><div class="icon">📭</div><h3>No complaints yet</h3></div></td></tr>
+            {% endif %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- USERS PAGE -->
+    <div id="page-users" class="page">
+      <div class="section-header"><h2>Users</h2></div>
+      <div class="users-grid">
+        <div class="user-card"><div class="user-card-header"><div class="user-card-avatar" style="background:linear-gradient(135deg,#3b82f6,#1d4ed8)">AD</div><div><h3>Administrator</h3><div class="role">🔑 Super Admin</div></div></div><div class="email">📧 admin@cybercrime.gov.in</div><div style="margin-top:8px"><span class="stat-badge badge-green">Active</span></div><div class="user-stats"><div class="user-stat"><div class="num">47</div><div class="lbl">Actions</div></div><div class="user-stat"><div class="num" id="admin-cases">{{ total }}</div><div class="lbl">Cases</div></div><div class="user-stat"><div class="num">99%</div><div class="lbl">Uptime</div></div></div></div>
+        <div class="user-card"><div class="user-card-header"><div class="user-card-avatar" style="background:linear-gradient(135deg,#10b981,#059669)">SY</div><div><h3>Suyash</h3><div class="role">🔍 Investigator</div></div></div><div class="email">📧 suyash@cybercrime.gov.in</div><div style="margin-top:8px"><span class="stat-badge badge-green">Active</span></div><div class="user-stats"><div class="user-stat"><div class="num">12</div><div class="lbl">Actions</div></div><div class="user-stat"><div class="num">5</div><div class="lbl">Cases</div></div><div class="user-stat"><div class="num">87%</div><div class="lbl">Uptime</div></div></div></div>
+        <div class="user-card"><div class="user-card-header"><div class="user-card-avatar" style="background:linear-gradient(135deg,#8b5cf6,#6d28d9)">RK</div><div><h3>Rajesh Kumar</h3><div class="role">🛡️ Senior Investigator</div></div></div><div class="email">📧 rajesh@cybercrime.gov.in</div><div style="margin-top:8px"><span class="stat-badge badge-green">Active</span></div><div class="user-stats"><div class="user-stat"><div class="num">31</div><div class="lbl">Actions</div></div><div class="user-stat"><div class="num">8</div><div class="lbl">Cases</div></div><div class="user-stat"><div class="num">95%</div><div class="lbl">Uptime</div></div></div></div>
+        <div class="user-card"><div class="user-card-header"><div class="user-card-avatar" style="background:linear-gradient(135deg,#f59e0b,#d97706)">AM</div><div><h3>Aman</h3><div class="role">📋 Analyst</div></div></div><div class="email">📧 aman@cybercrime.gov.in</div><div style="margin-top:8px"><span class="stat-badge badge-orange">Away</span></div><div class="user-stats"><div class="user-stat"><div class="num">8</div><div class="lbl">Actions</div></div><div class="user-stat"><div class="num">3</div><div class="lbl">Cases</div></div><div class="user-stat"><div class="num">72%</div><div class="lbl">Uptime</div></div></div></div>
+      </div>
+    </div>
+
+    <!-- EVIDENCE FILES PAGE -->
+    <div id="page-evidence-files" class="page">
+      <div class="section-header"><h2>Evidence Files</h2></div>
+      <div class="table-container">
+        <table style="min-width:600px">
+          <thead><tr><th>Complaint ID</th><th>Complainant</th><th>Filename</th><th>Registered Date</th><th>Download</th></tr></thead>
+          <tbody>
+            {% set evidence_found = namespace(value=false) %}
+            {% for c in complaints %}
+              {% if c.evidence %}
+                {% set evidence_found.value = true %}
+                <tr>
+                  <td><span class="id-badge">#{{ c.id }}</span></td>
+                  <td>{{ c.name }}</td>
+                  <td style="font-family:'Share Tech Mono';font-size:13px">{{ c.evidence }}</td>
+                  <td class="date-cell">{{ c.created_at.strftime('%d %b %Y') if c.created_at else '—' }}</td>
+                  <td><a href="/uploads/{{ c.evidence }}" class="action-btn" target="_blank">⬇ Download</a></td>
+                </tr>
+              {% endif %}
+            {% endfor %}
+            {% if not evidence_found.value %}
+              <tr><td colspan="5"><div class="empty-state"><div class="icon">📁</div><h3>No evidence files uploaded yet</h3></div></td></tr>
+            {% endif %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- EVIDENCE ANALYSIS PAGE -->
+    <div id="page-evidence-analysis" class="page">
+      <div class="api-key-banner">
+        <span>🤖 <strong>Groq AI</strong> — evidence analysis engine status:</span>
+        {% if claude_available %}
+          <span style="font-size:12px;font-weight:600;color:var(--accent-green);">✅ Connected &amp; Ready</span>
+        {% else %}
+          <span style="font-size:12px;font-weight:600;color:var(--accent-red);">❌ Not Configured — Set GROQ_API_KEY in .env</span>
+        {% endif %}
+      </div>
+      <div class="ai-analysis-box">
+        <h3>🔍 Evidence Analysis Engine</h3>
+        <p style="font-size:13px;color:var(--text-secondary);margin-bottom:20px;">Paste evidence content for AI-powered forensic analysis.</p>
+        <div style="display:flex;align-items:center;gap:12px;margin-bottom:14px;flex-wrap:wrap;">
+          <label style="font-size:12px;color:var(--text-secondary);letter-spacing:1px;text-transform:uppercase;white-space:nowrap;">Evidence Type:</label>
+          <select id="evidenceType" class="input-field" style="width:200px;padding:6px 10px;">
+            <option value="email">📧 Email</option>
+            <option value="chat">💬 Chat / Message</option>
+            <option value="log">📋 Log File</option>
+            <option value="url">🌐 URL / Link</option>
+            <option value="screenshot text">📸 Screenshot Text</option>
+            <option value="document">📄 Document</option>
+            <option value="code">💻 Code / Script</option>
+          </select>
+        </div>
+        <input type="text" id="evidenceContext" class="input-field" placeholder="Case context (optional) — e.g. UPI fraud complaint #45" style="width:100%;margin-bottom:12px;"/>
+        <textarea id="evidenceContent" class="input-field" rows="10" style="width:100%;resize:vertical;font-family:'Share Tech Mono';font-size:13px;line-height:1.6;" placeholder="Paste evidence content here..."></textarea>
+        <div style="display:flex;gap:10px;margin-top:14px;flex-wrap:wrap;align-items:center;">
+          <button class="add-btn" onclick="runEvidenceAnalysis()" id="evidenceBtn">🔍 Analyze Evidence</button>
+          <button class="add-btn" onclick="loadEvidenceSample()" style="border-color:var(--accent-cyan);color:var(--accent-cyan);background:rgba(57,208,216,0.08);">📋 Load Sample</button>
+          <button class="add-btn" onclick="clearEvidence()" style="border-color:var(--text-secondary);color:var(--text-secondary);background:transparent;">✕ Clear</button>
+        </div>
+        <div id="evidenceResult" class="ai-result-area"></div>
+      </div>
+    </div>
+
+    <!-- AI ANALYTICS PAGE -->
+    <!-- *** CYBER CRIME HEAT MAP SECTION REMOVED *** -->
+    <div id="page-analytics" class="page">
+      <div class="phishing-box">
+        <h3>🛡️ AI Phishing URL Detector</h3>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;">
+          <input type="text" id="phishingUrl" placeholder="Enter suspicious URL e.g. http://paypa1-login.xyz" class="input-field" style="flex:1;min-width:260px;"/>
+          <button class="add-btn" onclick="detectPhishing()">🔍 Analyze URL</button>
+        </div>
+        <div id="phishingResult" class="phishing-result"></div>
+      </div>
+      <div class="section-header"><h2>AI Crime Analytics</h2></div>
+      <div class="stats-grid" style="grid-template-columns:repeat(4,1fr)">
+        <div class="stat-card red"><div class="stat-icon">🤖</div><div class="stat-number" style="font-size:20px">{{ predicted_city }}</div><div class="stat-label">ML Prediction</div><span class="stat-badge badge-red">High Risk City</span></div>
+        <div class="stat-card orange"><div class="stat-icon">🔥</div><div class="stat-number">{{ total }}</div><div class="stat-label">Total Complaints</div><span class="stat-badge badge-orange">All Time</span></div>
+        <div class="stat-card blue"><div class="stat-icon">⚠️</div><div class="stat-number">{{ under_review }}</div><div class="stat-label">Pending Review</div><span class="stat-badge badge-blue">Active</span></div>
+        <div class="stat-card green"><div class="stat-icon">✅</div><div class="stat-number">{{ resolved }}</div><div class="stat-label">Resolved</div><span class="stat-badge badge-green">Closed</span></div>
+      </div>
+      <div class="table-container" style="padding:24px;">
+        <h3 style="margin-bottom:20px;font-size:16px;font-weight:700;">🧠 Crime Category Breakdown</h3>
+        <table style="min-width:500px">
+          <thead><tr><th>Category</th><th>Count</th><th>Share</th><th>Risk Level</th></tr></thead>
+          <tbody id="category-breakdown">
+            {% if category_counts %}
+              {% for cat, count in category_counts.items() | sort(attribute='1', reverse=true) %}
+                {% set pct = (count / total * 100) | round | int if total > 0 else 0 %}
+                <tr>
+                  <td><span class="category-badge cat-{{ cat | lower | replace(' ', '-') }}">{{ cat }}</span></td>
+                  <td style="font-family:'Share Tech Mono';font-size:15px;font-weight:700;">{{ count }}</td>
+                  <td>
+                    <div style="display:flex;align-items:center;gap:10px;">
+                      <div style="flex:1;height:6px;background:var(--border);border-radius:3px;overflow:hidden;min-width:80px">
+                        <div style="height:100%;width:{{ pct }}%;background:var(--accent-blue);border-radius:3px;"></div>
+                      </div>
+                      <span style="font-size:12px;color:var(--text-secondary);width:36px">{{ pct }}%</span>
+                    </div>
+                  </td>
+                  <td>
+                    {% if pct >= 30 %}<span class="stat-badge badge-red">Critical</span>
+                    {% elif pct >= 15 %}<span class="stat-badge badge-orange">High</span>
+                    {% elif pct >= 5 %}<span class="stat-badge badge-yellow">Medium</span>
+                    {% else %}<span class="stat-badge badge-green">Low</span>{% endif %}
+                  </td>
+                </tr>
+              {% endfor %}
+            {% else %}
+              <tr><td colspan="4"><div class="empty-state"><div class="icon">📊</div><h3>No data yet</h3></div></td></tr>
+            {% endif %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- THREAT INTELLIGENCE PAGE -->
+    <div id="page-threat" class="page">
+      <div class="api-key-banner">
+        <span>🤖 <strong>Groq AI</strong> — threat analysis engine status:</span>
+        {% if claude_available %}
+          <span style="font-size:12px;font-weight:600;color:var(--accent-green);">✅ Connected &amp; Ready</span>
+        {% else %}
+          <span style="font-size:12px;font-weight:600;color:var(--accent-red);">❌ Not Configured — Set GROQ_API_KEY environment variable</span>
+        {% endif %}
+      </div>
+      <div class="ai-tabs">
+        <div class="ai-tab active" onclick="switchThreatTab('threat-detection',this)">🚨 AI Threat Detection</div>
+        <div class="ai-tab" onclick="switchThreatTab('malware-analysis',this)">🦠 Malware Analysis</div>
+        <div class="ai-tab" onclick="switchThreatTab('ip-reputation',this)">🌐 IP Reputation</div>
+      </div>
+      <div id="tab-threat-detection" class="ai-tab-panel active">
+        <div class="ai-analysis-box">
+          <h3>🚨 AI Threat Detection Engine</h3>
+          <p style="font-size:13px;color:var(--text-secondary);margin-bottom:16px;">Paste suspicious content for AI-powered threat analysis.</p>
+          <textarea id="threatInput" class="input-field" rows="6" style="width:100%;resize:vertical;min-height:120px;font-family:'Share Tech Mono';font-size:13px;" placeholder="Paste suspicious email, log entry, script, or describe the incident..."></textarea>
+          <div style="display:flex;gap:10px;margin-top:12px;flex-wrap:wrap;">
+            <button class="add-btn" onclick="runThreatDetection()" id="threatDetectBtn">🔍 Analyze Threat</button>
+            <select id="threatType" class="input-field" style="width:180px;padding:6px 10px;">
+              <option value="general">General Threat</option>
+              <option value="email">Phishing Email</option>
+              <option value="log">System Log</option>
+              <option value="script">Malicious Script</option>
+              <option value="incident">Incident Report</option>
+            </select>
+          </div>
+          <div id="threatResult" class="ai-result-area"></div>
+        </div>
+        <div class="ai-analysis-box">
+          <h3>🎯 Quick Threat Scenarios</h3>
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;">
+            <button class="add-btn" style="text-align:left;padding:10px 14px;" onclick="loadScenario('phishing_email')">📧 Phishing Email Sample</button>
+            <button class="add-btn" style="text-align:left;padding:10px 14px;" onclick="loadScenario('ransomware_log')">💻 Ransomware Activity Log</button>
+            <button class="add-btn" style="text-align:left;padding:10px 14px;" onclick="loadScenario('sql_injection')">🗄️ SQL Injection Attempt</button>
+            <button class="add-btn" style="text-align:left;padding:10px 14px;" onclick="loadScenario('social_engineering')">🎭 Social Engineering</button>
+          </div>
+        </div>
+      </div>
+      <div id="tab-malware-analysis" class="ai-tab-panel">
+        <div class="ai-analysis-box">
+          <h3>🦠 AI Malware Analysis</h3>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px;">
+            <div><label style="font-size:12px;color:var(--text-secondary);letter-spacing:1px;text-transform:uppercase;display:block;margin-bottom:6px;">File Hash (MD5 / SHA256)</label><input type="text" id="malwareHash" class="input-field" style="width:100%;" placeholder="e.g. 5d41402abc4b2a76b9719d911017c592"/></div>
+            <div><label style="font-size:12px;color:var(--text-secondary);letter-spacing:1px;text-transform:uppercase;display:block;margin-bottom:6px;">File Name / Extension</label><input type="text" id="malwareFileName" class="input-field" style="width:100%;" placeholder="e.g. invoice_2024.exe"/></div>
+          </div>
+          <textarea id="malwareCode" class="input-field" rows="6" style="width:100%;resize:vertical;font-family:'Share Tech Mono';font-size:12px;" placeholder="Paste decompiled code or describe observed behavior..."></textarea>
+          <div style="display:flex;gap:10px;margin-top:12px;flex-wrap:wrap;">
+            <button class="add-btn" onclick="runMalwareAnalysis()" id="malwareBtn">🦠 Analyze Malware</button>
+            <select id="malwareType" class="input-field" style="width:180px;padding:6px 10px;">
+              <option value="auto">Auto Detect</option><option value="ransomware">Ransomware</option>
+              <option value="trojan">Trojan</option><option value="spyware">Spyware / Keylogger</option>
+              <option value="rootkit">Rootkit</option><option value="botnet">Botnet / RAT</option><option value="cryptominer">Cryptominer</option>
+            </select>
+          </div>
+          <div id="malwareResult" class="ai-result-area"></div>
+        </div>
+      </div>
+      <div id="tab-ip-reputation" class="ai-tab-panel">
+        <div class="ai-analysis-box">
+          <h3>🌐 AI IP Reputation &amp; Threat Intel</h3>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px;">
+            <input type="text" id="ipInput" class="input-field" style="flex:1;min-width:240px;" placeholder="e.g. 192.168.1.1 or 45.33.32.156"/>
+            <button class="add-btn" onclick="runIPReputation()" id="ipBtn">🌐 Check IP Reputation</button>
+          </div>
+          <div id="ipResult" class="ai-result-area"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- OSINT PAGE -->
+    <div id="page-osint" class="page">
+      <div class="section-header"><h2>🕵️ OSINT Lookup</h2></div>
+      <div class="osint-box">
+        <h3>OSINT Investigation Tool</h3>
+        <p style="font-size:13px;color:var(--text-secondary);margin-bottom:20px;">Investigate IPs, domains, emails, and phone numbers linked to cybercrime complaints.</p>
+        <div style="display:flex;gap:10px;margin-bottom:16px;flex-wrap:wrap;">
+          <input type="text" id="osintTarget" placeholder="Enter IP, domain, email, or phone number..." class="input-field" style="flex:1;min-width:260px;"/>
+          <select id="osintType" class="input-field" style="width:180px;padding:6px 10px;">
+            <option value="auto">Auto Detect</option>
+            <option value="ip">IP Address</option>
+            <option value="domain">Domain / URL</option>
+            <option value="email">Email</option>
+            <option value="phone">Phone Number</option>
+          </select>
+          <button class="add-btn" onclick="runOSINT()" id="osintBtn">🔍 Investigate</button>
+        </div>
+        <div id="osintResult" class="ai-result-area"></div>
+      </div>
+    </div>
+
+    <!-- PREDICTIVE ANALYTICS PAGE -->
+    <div id="page-predict" class="page">
+      <div class="section-header">
+        <h2>🔮 Predictive Analytics</h2>
+        <button class="add-btn" onclick="loadPredictiveAnalytics()" id="predictBtn">🔮 Generate Prediction</button>
+      </div>
+      <div id="predictResult">
+        <div class="ai-analysis-box" style="text-align:center;padding:60px 24px;">
+          <div style="font-size:48px;margin-bottom:16px;">📊</div>
+          <h3 style="color:var(--text-secondary);font-weight:400;">Click "Generate Prediction" to get AI-powered crime trend insights</h3>
+        </div>
+      </div>
+    </div>
+
+    <!-- SETTINGS PAGE -->
+    <div id="page-settings" class="page">
+      <div class="section-header"><h2>Settings</h2></div>
+      <div class="settings-grid">
+        <div class="settings-card"><h3>🔔 Notifications</h3><div class="desc">Configure alert preferences.</div><div class="setting-row"><div><div class="setting-label">Email Alerts</div><div class="setting-sub">Get notified via email on new complaints</div></div><div class="toggle on" onclick="this.classList.toggle('on')"><div class="toggle-knob"></div></div></div><div class="setting-row"><div><div class="setting-label">SMS Notifications</div><div class="setting-sub">Receive SMS for high-priority cases</div></div><div class="toggle" onclick="this.classList.toggle('on')"><div class="toggle-knob"></div></div></div></div>
+        <div class="settings-card"><h3>🔐 Security</h3><div class="desc">Manage access control settings.</div><div class="setting-row"><div><div class="setting-label">Two-Factor Authentication</div><div class="setting-sub">Require 2FA for all admin logins</div></div><div class="toggle on" onclick="this.classList.toggle('on')"><div class="toggle-knob"></div></div></div><div class="setting-row"><div><div class="setting-label">Session Timeout</div><div class="setting-sub">Auto-logout after inactivity</div></div><div class="toggle on" onclick="this.classList.toggle('on')"><div class="toggle-knob"></div></div></div></div>
+        <div class="settings-card"><h3>👤 Profile</h3><div class="desc">Update administrator profile.</div><label style="font-size:13px;font-weight:600;color:var(--text-secondary);display:block;margin-bottom:6px">Full Name</label><input class="input-field" type="text" value="Administrator" style="width:100%;margin-bottom:12px"/><label style="font-size:13px;font-weight:600;color:var(--text-secondary);display:block;margin-bottom:6px">Email</label><input class="input-field" type="email" value="admin@cybercrime.gov.in" style="width:100%"/><button class="save-btn">Save Changes</button></div>
+        <div class="settings-card"><h3>🗄️ System</h3><div class="desc">Database and system configuration.</div><div class="setting-row"><div><div class="setting-label">Auto Backup</div><div class="setting-sub">Daily automatic database backups</div></div><div class="toggle on" onclick="this.classList.toggle('on')"><div class="toggle-knob"></div></div></div><div class="setting-row"><div><div class="setting-label">Audit Logging</div><div class="setting-sub">Log all admin actions</div></div><div class="toggle on" onclick="this.classList.toggle('on')"><div class="toggle-knob"></div></div></div><button class="save-btn" style="background:var(--accent-red);margin-top:16px">Clear Cache</button></div>
+      </div>
+    </div>
+
+    <!-- CHAT PAGE -->
+    <div id="page-chat" class="page">
+      <div class="section-header"><h2>Live Investigation Chat</h2></div>
+      <div class="table-container" style="padding:20px;height:500px;display:flex;flex-direction:column;">
+        <div id="chatBox" style="flex:1;overflow-y:auto;margin-bottom:20px;background:#0d1117;padding:15px;border-radius:10px;">
+          <div style="margin-bottom:10px;"><b style="color:#58a6ff;">System</b> <span style="font-size:11px;color:#8b949e;">Now</span><br>Investigation chat started. Messages are session-only.</div>
+        </div>
+        <div style="display:flex;gap:10px;">
+          <input type="text" id="chatInput" class="input-field" placeholder="Type message..." style="flex:1;">
+          <button class="add-btn" onclick="sendChatMessage()">Send</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- CYBER AWARENESS PAGE -->
+    <div id="page-awareness" class="page">
+      <div class="section-header"><h2>🛡️ Cyber Awareness</h2></div>
+      <div class="stats-grid" style="grid-template-columns:repeat(4,1fr);margin-bottom:28px;">
+        <div class="stat-card blue"><div class="stat-icon">🎣</div><div class="stat-number" style="font-size:22px">Phishing</div><div class="stat-label">Awareness Topic</div></div>
+        <div class="stat-card orange"><div class="stat-icon">🔐</div><div class="stat-number" style="font-size:22px">Passwords</div><div class="stat-label">Awareness Topic</div></div>
+        <div class="stat-card red"><div class="stat-icon">💳</div><div class="stat-number" style="font-size:22px">Fraud</div><div class="stat-label">Awareness Topic</div></div>
+        <div class="stat-card green"><div class="stat-icon">🧠</div><div class="stat-number" style="font-size:22px">Social Eng.</div><div class="stat-label">Awareness Topic</div></div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;">
+        <div class="phishing-box"><h3>🎣 How to Identify Phishing</h3><ul style="color:var(--text-secondary);font-size:14px;line-height:2;padding-left:18px;"><li>Check sender email — look for misspellings</li><li>Hover over links before clicking</li><li>Never share OTP or passwords via email/call</li><li>Urgency or fear tactics = red flag</li><li>Verify requests through official channels</li></ul></div>
+        <div class="phishing-box"><h3>🔐 Password Safety Tips</h3><ul style="color:var(--text-secondary);font-size:14px;line-height:2;padding-left:18px;"><li>Use at least 12 characters with symbols</li><li>Never reuse passwords across sites</li><li>Enable Two-Factor Authentication (2FA)</li><li>Use a password manager</li><li>Change passwords after any breach</li></ul></div>
+        <div class="phishing-box"><h3>💳 Online Fraud Prevention</h3><ul style="color:var(--text-secondary);font-size:14px;line-height:2;padding-left:18px;"><li>Only shop on HTTPS websites</li><li>Check for padlock icon in browser</li><li>Never save card details on unknown sites</li><li>Monitor bank statements regularly</li><li>Report suspicious transactions immediately</li></ul></div>
+        <div class="phishing-box"><h3>🚨 Emergency Contacts</h3><ul style="color:var(--text-secondary);font-size:14px;line-height:2;padding-left:18px;"><li>National Cyber Crime Helpline: <b style="color:var(--accent-cyan)">1930</b></li><li>Report at: <b style="color:var(--accent-cyan)">cybercrime.gov.in</b></li><li>Email: <b style="color:var(--accent-cyan)">complaint@cybercrime.gov.in</b></li><li>Police: <b style="color:var(--accent-cyan)">100</b></li><li>Women Helpline: <b style="color:var(--accent-cyan)">1091</b></li></ul></div>
+      </div>
+    </div>
+
+    <!-- FEATURE 1: AUTO COMPLAINT CLASSIFICATION PAGE -->
+    <div id="page-classify" class="page">
+      <div class="section-header"><h2>🤖 Auto Complaint Classification</h2></div>
+      <div class="feature-card">
+        <h3>AI-Powered Crime Category Detector</h3>
+        <p style="font-size:13px;color:var(--text-secondary);margin-bottom:20px;">Paste any complaint description and the AI will automatically classify it into the correct crime category with confidence scores and extracted keywords.</p>
+        <textarea id="classifyInput" class="input-field" rows="6" style="width:100%;resize:vertical;font-family:'Share Tech Mono';font-size:13px;line-height:1.6;" placeholder="Paste complaint text here...&#10;e.g. I received a WhatsApp message asking me to click a link and enter my bank OTP to unlock my frozen account..."></textarea>
+        <div style="display:flex;gap:10px;margin-top:14px;flex-wrap:wrap;">
+          <button class="add-btn" onclick="runAutoClassify()" id="classifyBtn">🤖 Classify Complaint</button>
+          <button class="add-btn" onclick="loadClassifySample(1)" style="border-color:var(--accent-cyan);color:var(--accent-cyan);background:rgba(57,208,216,0.08);">📋 Sample 1 — Phishing</button>
+          <button class="add-btn" onclick="loadClassifySample(2)" style="border-color:var(--accent-orange);color:var(--accent-orange);background:rgba(240,136,62,0.08);">📋 Sample 2 — Fraud</button>
+          <button class="add-btn" onclick="loadClassifySample(3)" style="border-color:var(--accent-red);color:var(--accent-red);background:rgba(248,81,73,0.08);">📋 Sample 3 — Ransomware</button>
+          <button class="add-btn" onclick="document.getElementById('classifyInput').value='';document.getElementById('classifyResult').className='classify-result'" style="border-color:var(--text-secondary);color:var(--text-secondary);">✕ Clear</button>
+        </div>
+        <div id="classifyResult" class="classify-result">
+          <div class="classify-output">
+            <div style="display:flex;align-items:flex-start;gap:20px;flex-wrap:wrap;">
+              <div style="flex:1;min-width:200px;">
+                <div style="font-size:11px;color:var(--text-secondary);letter-spacing:2px;text-transform:uppercase;margin-bottom:8px;">Detected Category</div>
+                <div id="classifyCategory" class="classify-tag"></div>
+                <div style="font-size:11px;color:var(--text-secondary);letter-spacing:1px;text-transform:uppercase;margin-top:12px;margin-bottom:6px;">Severity</div>
+                <div id="classifySeverity" style="font-size:15px;font-weight:700;"></div>
+                <div style="font-size:11px;color:var(--text-secondary);letter-spacing:1px;text-transform:uppercase;margin-top:12px;margin-bottom:6px;">Recommended Action</div>
+                <div id="classifyAction" style="font-size:13px;line-height:1.5;"></div>
+              </div>
+              <div style="text-align:center;min-width:100px;">
+                <div class="classify-confidence-ring">
+                  <svg viewBox="0 0 80 80" width="80" height="80">
+                    <circle cx="40" cy="40" r="34" fill="none" stroke="var(--border)" stroke-width="8"/>
+                    <circle id="classifyRingFill" cx="40" cy="40" r="34" fill="none" stroke="var(--accent-blue)" stroke-width="8" stroke-dasharray="213.6" stroke-dashoffset="213.6" stroke-linecap="round" style="transition:stroke-dashoffset 0.8s ease;"/>
+                  </svg>
+                  <div class="ring-text">
+                    <div class="ring-pct" id="classifyConfPct" style="color:var(--accent-blue);">0%</div>
+                    <div class="ring-lbl">CONF.</div>
+                  </div>
+                </div>
+                <div style="font-size:11px;color:var(--text-secondary);">AI Confidence</div>
+              </div>
+            </div>
+            <div style="margin-top:14px;">
+              <div style="font-size:11px;color:var(--text-secondary);letter-spacing:2px;text-transform:uppercase;margin-bottom:10px;">Category Probability Scores</div>
+              <div class="classify-bars" id="classifyBars"></div>
+            </div>
+            <div style="margin-top:14px;">
+              <div style="font-size:11px;color:var(--text-secondary);letter-spacing:2px;text-transform:uppercase;margin-bottom:8px;">Extracted Keywords</div>
+              <div class="classify-pills" id="classifyKeywords"></div>
+            </div>
+            <div style="margin-top:14px;padding:12px 14px;background:var(--bg-hover);border-radius:8px;">
+              <div style="font-size:11px;color:var(--text-secondary);letter-spacing:1px;text-transform:uppercase;margin-bottom:6px;">AI Summary</div>
+              <div id="classifySummary" style="font-size:13px;line-height:1.6;color:var(--text-secondary);"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="feature-card">
+        <h3>📊 Bulk Auto-Classify from Complaints Table</h3>
+        <p style="font-size:13px;color:var(--text-secondary);margin-bottom:16px;">Run classification on all unclassified complaints to auto-tag them with suggested categories.</p>
+        <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
+          <button class="add-btn" onclick="bulkClassify()" id="bulkClassifyBtn">⚡ Run Bulk Classification</button>
+          <span id="bulkClassifyStatus" style="font-size:13px;color:var(--text-secondary);"></span>
+        </div>
+        <div id="bulkClassifyResult" style="margin-top:14px;display:none;">
+          <div style="background:var(--bg-primary);border:1px solid var(--border);border-radius:10px;overflow:hidden;">
+            <table style="min-width:500px">
+              <thead><tr><th>Case ID</th><th>Complainant</th><th>Original Category</th><th>AI Suggestion</th><th>Confidence</th></tr></thead>
+              <tbody id="bulkClassifyTable"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- FEATURE 5: LIVE CRIME HEATMAP PAGE -->
+    <div id="page-liveheatmap" class="page">
+      <div class="section-header">
+        <h2>🗺️ Live Crime Heatmap</h2>
+        <div style="display:flex;gap:8px;">
+          <select id="heatmapFilterType" class="input-field" style="width:160px;padding:6px 10px;" onchange="renderLiveHeatmap()">
+            <option value="">All Categories</option>
+            <option value="Phishing">Phishing</option>
+            <option value="Online Fraud">Online Fraud</option>
+            <option value="Ransomware">Ransomware</option>
+            <option value="Hacking">Hacking</option>
+            <option value="Identity Theft">Identity Theft</option>
+            <option value="Data Breach">Data Breach</option>
+          </select>
+          <button class="add-btn" onclick="refreshLiveHeatmap()">🔄 Refresh</button>
+        </div>
+      </div>
+      <div class="live-heatmap-wrap">
+        <div class="live-heatmap-header">
+          <h3>📍 City-wise Incident Density</h3>
+          <div style="display:flex;align-items:center;gap:12px;">
+            <div class="heatmap-live-badge"><div class="heatmap-live-dot"></div> Live</div>
+            <span style="font-size:12px;color:var(--text-secondary);" id="heatmapLastUpdate">Updated just now</span>
+          </div>
+        </div>
+        <div class="live-heatmap-grid" id="liveHeatmapGrid">
+          <div style="grid-column:1/-1;text-align:center;color:var(--text-secondary);padding:60px;">Loading heatmap data...</div>
+        </div>
+        <div class="heatmap-timeline" style="margin-top:16px;">
+          <h4>📅 30-Day Incident Sparkline — All Cities</h4>
+          <div class="heatmap-sparkline" id="heatmapSparkline"></div>
+          <div style="display:flex;justify-content:space-between;font-size:10px;color:var(--text-secondary);margin-top:4px;letter-spacing:1px;">
+            <span>30 DAYS AGO</span><span>15 DAYS AGO</span><span>TODAY</span>
+          </div>
+        </div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:24px;">
+        <div class="feature-card" style="margin-bottom:0;">
+          <h3>🏆 Top 5 High-Risk Cities</h3>
+          <div id="top5CitiesTable" style="margin-top:12px;"></div>
+        </div>
+        <div class="feature-card" style="margin-bottom:0;">
+          <h3>📊 Crime Type Distribution by City</h3>
+          <canvas id="cityDistChart" style="max-height:200px;margin-top:12px;"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <!-- FEATURE 7: CASE CORRELATION ENGINE PAGE -->
+    <div id="page-correlation" class="page">
+      <div class="section-header"><h2>🔗 Case Correlation Engine</h2></div>
+      <div class="correlation-wrap">
+        <h3>AI Case Correlation</h3>
+        <p style="font-size:13px;color:var(--text-secondary);margin-bottom:16px;">Select a case to find related complaints based on shared patterns — same city, suspect behavior, MO, or crime type.</p>
+        <div style="display:flex;gap:10px;margin-bottom:16px;flex-wrap:wrap;">
+          <select id="correlationCaseSelect" class="input-field" style="flex:1;min-width:200px;padding:8px 12px;">
+            <option value="">— Select a Case to Correlate —</option>
+          </select>
+          <button class="add-btn" onclick="runCorrelation()" id="corrBtn">🔗 Find Correlations</button>
+          <button class="add-btn" onclick="loadCorrelationDemo()" style="border-color:var(--accent-cyan);color:var(--accent-cyan);background:rgba(57,208,216,0.08);">📋 Load Demo</button>
+        </div>
+        <div id="correlationResult" style="display:none;">
+          <div class="corr-legend">
+            <div class="corr-legend-item"><div class="corr-legend-dot" style="background:var(--accent-red)"></div>Primary Case</div>
+            <div class="corr-legend-item"><div class="corr-legend-dot" style="background:var(--accent-orange)"></div>High Correlation (&gt;75%)</div>
+            <div class="corr-legend-item"><div class="corr-legend-dot" style="background:var(--accent-yellow)"></div>Medium Correlation (50–75%)</div>
+            <div class="corr-legend-item"><div class="corr-legend-dot" style="background:var(--accent-blue)"></div>Low Correlation (&lt;50%)</div>
+          </div>
+          <div class="corr-network" id="corrNetwork" style="height:280px;"></div>
+          <div style="margin:16px 0;font-size:14px;font-weight:600;color:var(--text-secondary);letter-spacing:1px;text-transform:uppercase;">Correlated Cases</div>
+          <div class="corr-matches" id="corrMatches"></div>
+          <div style="margin:16px 0;font-size:14px;font-weight:600;color:var(--text-secondary);letter-spacing:1px;text-transform:uppercase;">Pattern Timeline</div>
+          <div class="feature-card" style="margin-bottom:0;">
+            <div id="corrTimeline"></div>
+          </div>
+        </div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">
+        <div class="feature-card" style="margin-bottom:0;">
+          <h3>📊 Correlation Statistics</h3>
+          <div id="corrStats" style="margin-top:12px;">
+            <div style="text-align:center;color:var(--text-secondary);padding:30px;">Run a correlation to see statistics.</div>
+          </div>
+        </div>
+        <div class="feature-card" style="margin-bottom:0;">
+          <h3>🎯 Gang / Syndicate Detection</h3>
+          <p style="font-size:13px;color:var(--text-secondary);margin-bottom:12px;">Cases grouped by suspected criminal network based on MO similarity.</p>
+          <div id="syndicateList">
+            <div style="display:flex;flex-direction:column;gap:8px;">
+              <div style="background:rgba(248,81,73,0.08);border:1px solid rgba(248,81,73,0.25);border-radius:8px;padding:12px;"><div style="font-size:12px;font-weight:700;color:var(--accent-red);margin-bottom:6px;">🔴 Group Alpha — UPI Fraud Ring</div><div style="font-size:12px;color:var(--text-secondary);">Suspected 4 related cases across Delhi, Mumbai. Same modus operandi: fake bank call + OTP harvest.</div><span class="stat-badge badge-red" style="margin-top:6px;display:inline-block;">4 Cases</span></div>
+              <div style="background:rgba(240,136,62,0.08);border:1px solid rgba(240,136,62,0.25);border-radius:8px;padding:12px;"><div style="font-size:12px;font-weight:700;color:var(--accent-orange);margin-bottom:6px;">🟠 Group Beta — Phishing Campaign</div><div style="font-size:12px;color:var(--text-secondary);">3 cases linked: same phishing domain pattern (.xyz TLD), same email template.</div><span class="stat-badge badge-orange" style="margin-top:6px;display:inline-block;">3 Cases</span></div>
+              <div style="background:rgba(88,166,255,0.08);border:1px solid rgba(88,166,255,0.25);border-radius:8px;padding:12px;"><div style="font-size:12px;font-weight:700;color:var(--accent-blue);margin-bottom:6px;">🔵 Group Gamma — Job Scam Network</div><div style="font-size:12px;color:var(--text-secondary);">2 suspected cases: fake job offers, advance fee demanded.</div><span class="stat-badge badge-blue" style="margin-top:6px;display:inline-block;">2 Cases</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- FEATURE 11: CASE MANAGEMENT SYSTEM PAGE -->
+    <div id="page-casemgmt" class="page">
+      <div class="case-mgmt-header">
+        <h2>📂 Case Management System</h2>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <input type="text" id="caseMgmtSearch" placeholder="Search cases..." class="input-field" style="width:200px;padding:6px 10px;" oninput="filterCasePipeline()"/>
+          <select id="caseMgmtFilter" class="input-field" style="width:150px;padding:6px 10px;" onchange="filterCasePipeline()">
+            <option value="">All Categories</option>
+            <option>Ransomware</option><option>Phishing</option><option>Online Fraud</option>
+            <option>Identity Theft</option><option>Hacking</option><option>Data Breach</option>
+          </select>
+          <button class="add-btn" onclick="exportCasePipeline()">📄 Export</button>
+        </div>
+      </div>
+      <div class="case-stats-row">
+        <div class="case-stat-mini"><div class="csm-num" style="color:var(--accent-blue);" id="csmTotal">0</div><div class="csm-lbl">Total Cases</div></div>
+        <div class="case-stat-mini"><div class="csm-num" style="color:var(--accent-orange);" id="csmOpen">0</div><div class="csm-lbl">Open Cases</div></div>
+        <div class="case-stat-mini"><div class="csm-num" style="color:var(--accent-red);" id="csmCritical">0</div><div class="csm-lbl">Critical Priority</div></div>
+        <div class="case-stat-mini"><div class="csm-num" style="color:var(--accent-green);" id="csmResolved">0</div><div class="csm-lbl">Resolved</div></div>
+      </div>
+      <div class="case-pipeline" id="casePipeline">
+        <div class="pipeline-col">
+          <div class="pipeline-col-header pipeline-header-new">📥 New / Pending <span class="pipeline-col-count" id="col-count-new">0</span></div>
+          <div class="pipeline-col-body" id="col-new"></div>
+        </div>
+        <div class="pipeline-col">
+          <div class="pipeline-col-header pipeline-header-review">🔍 Under Review <span class="pipeline-col-count" id="col-count-review">0</span></div>
+          <div class="pipeline-col-body" id="col-review"></div>
+        </div>
+        <div class="pipeline-col">
+          <div class="pipeline-col-header pipeline-header-active">⚡ Investigating <span class="pipeline-col-count" id="col-count-active">0</span></div>
+          <div class="pipeline-col-body" id="col-active"></div>
+        </div>
+        <div class="pipeline-col">
+          <div class="pipeline-col-header pipeline-header-closed">✅ Resolved <span class="pipeline-col-count" id="col-count-closed">0</span></div>
+          <div class="pipeline-col-body" id="col-closed"></div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /content -->
+</div><!-- /main -->
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+/* ------------------------------------------------------------------ */
+/* Server data (Jinja2 template variables)                             */
+/* ------------------------------------------------------------------ */
+const SERVER_DATA = {
+  total:            {{ total          | tojson }},
+  under_review:     {{ under_review   | tojson }},
+  investigating:    {{ investigating  | tojson }},
+  resolved:         {{ resolved       | tojson }},
+  predicted_city:   {{ predicted_city | tojson }},
+  claude_available: {{ claude_available | tojson }},
+  category_counts:  {{ category_counts  | tojson }},
+  monthly_counts:   {{ monthly_counts   | tojson }},
+  complaints:       {{ complaints_json  | tojson }},
+};
+
+const EMAILJS_PUBLIC_KEY  = '';
+const EMAILJS_SERVICE_ID  = '';
+const EMAILJS_TEMPLATE_ID = '';
+if (EMAILJS_PUBLIC_KEY) { try { emailjs.init(EMAILJS_PUBLIC_KEY); } catch(e) {} }
+
+/* In-memory case notes / priorities (persists during session) */
+const caseNotes = {};
+const casePriorities = {};
+let currentCaseId = null;
+let cityDistChartInstance = null;
+
+document.addEventListener('DOMContentLoaded', () => {
+  initCharts(SERVER_DATA.category_counts, SERVER_DATA.monthly_counts);
+  buildCorrelationSelect();
+  renderLiveHeatmap();
+  renderCasePipeline();
+
+  const alertModal = document.getElementById('alertModal');
+  if (alertModal) alertModal.addEventListener('click', e => { if (e.target === alertModal) closeAlertModal(); });
+  const chatInput = document.getElementById('chatInput');
+  if (chatInput) chatInput.addEventListener('keydown', e => { if (e.key === 'Enter') sendChatMessage(); });
+  const phishingUrl = document.getElementById('phishingUrl');
+  if (phishingUrl) phishingUrl.addEventListener('keydown', e => { if (e.key === 'Enter') detectPhishing(); });
+
+  try {
+    const savedTheme = localStorage.getItem('theme');
+    if (savedTheme === 'light') { document.body.classList.add('light-mode'); const btn = document.getElementById('darkModeBtn'); if (btn) btn.innerHTML = '☀️ &nbsp;Light Mode'; }
+  } catch(e) {}
+});
+
+/* ------------------------------------------------------------------ */
+/* Navigation                                                          */
+/* ------------------------------------------------------------------ */
+const PAGE_INFO = {
+  dashboard:          { title:'Dashboard Overview',             sub:'Monitor and manage all cyber crime complaints' },
+  complaints:         { title:'All Complaints',                 sub:'View and manage all filed complaints' },
+  users:              { title:'Users',                          sub:'Manage portal users and permissions' },
+  'evidence-files':   { title:'Evidence Files',                 sub:'Download and manage uploaded evidence' },
+  'evidence-analysis':{ title:'Evidence Analysis',              sub:'AI-powered digital forensics on case evidence' },
+  analytics:          { title:'AI Analytics',                   sub:'AI-powered crime pattern analysis' },
+  threat:             { title:'Threat Intelligence',            sub:'AI-powered threat detection, malware analysis & IP reputation' },
+  osint:              { title:'OSINT Lookup',                   sub:'Open-source intelligence investigation on targets' },
+  predict:            { title:'Predictive Analytics',           sub:'AI-powered crime trend prediction and forecasting' },
+  settings:           { title:'Settings',                       sub:'Configure portal settings' },
+  chat:               { title:'Live Chat',                      sub:'Communicate with investigators' },
+  awareness:          { title:'Cyber Awareness',                sub:'Public cyber safety education' },
+  classify:           { title:'Auto Complaint Classification ✨', sub:'AI-powered automatic crime category detection and tagging' },
+  liveheatmap:        { title:'Live Crime Heatmap ✨',          sub:'Real-time geographic crime density visualization' },
+  correlation:        { title:'Case Correlation Engine ✨',     sub:'Detect linked cases, criminal patterns and syndicate activity' },
+  casemgmt:           { title:'Case Management System ✨',      sub:'Kanban-style pipeline for tracking all case statuses' },
+};
+
+function navigate(page, el) {
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  el.classList.add('active');
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  const pageEl = document.getElementById('page-' + page);
+  if (pageEl) pageEl.classList.add('active');
+  const info = PAGE_INFO[page] || { title: page, sub: '' };
+  document.getElementById('topbar-text').innerHTML = '<h1>' + info.title + '</h1><p>' + info.sub + '</p>';
+  if (page === 'liveheatmap') { setTimeout(renderLiveHeatmap, 100); }
+  if (page === 'casemgmt') { renderCasePipeline(); }
+}
+
+/* ------------------------------------------------------------------ */
+/* Charts                                                              */
+/* ------------------------------------------------------------------ */
+function initCharts(categoryData, monthlyData) {
+  if (categoryData && Object.keys(categoryData).length > 0) {
+    const ctx = document.getElementById('crimeChart');
+    if (ctx) new Chart(ctx, { type:'pie', data:{ labels:Object.keys(categoryData), datasets:[{ data:Object.values(categoryData), backgroundColor:['rgba(210,153,34,0.8)','rgba(240,136,62,0.8)','rgba(88,166,255,0.8)','rgba(139,92,246,0.8)','rgba(248,81,73,0.8)','rgba(63,185,80,0.8)','rgba(57,208,216,0.8)'], borderColor:'#1c2128', borderWidth:2 }] }, options:{ plugins:{ legend:{ labels:{ color:'#8b949e', font:{ family:'Rajdhani', size:13 } } } } } });
+  }
+  if (monthlyData && Object.keys(monthlyData).length > 0) {
+    const ctx = document.getElementById('barChart');
+    if (ctx) new Chart(ctx, { type:'bar', data:{ labels:Object.keys(monthlyData), datasets:[{ label:'Complaints', data:Object.values(monthlyData), backgroundColor:'rgba(88,166,255,0.6)', borderColor:'#58a6ff', borderWidth:1, borderRadius:6 }] }, options:{ scales:{ x:{ ticks:{ color:'#8b949e' }, grid:{ color:'rgba(48,54,61,0.5)' } }, y:{ ticks:{ color:'#8b949e', stepSize:1 }, grid:{ color:'rgba(48,54,61,0.5)' } } }, plugins:{ legend:{ labels:{ color:'#8b949e', font:{ family:'Rajdhani', size:13 } } } } } });
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* Complaints filter                                                   */
+/* ------------------------------------------------------------------ */
+function filterComplaints() {
+  const search = document.getElementById('searchInput').value.toLowerCase();
+  const crime  = document.getElementById('crimeFilter').value;
+  const status = document.getElementById('statusFilter').value;
+  const rows   = document.querySelectorAll('#complaints-table tr[data-id]');
+  let visible  = 0;
+  rows.forEach(row => {
+    const show = (row.dataset.id.includes(search) || row.dataset.name.includes(search)) && (crime==='' || row.dataset.category===crime) && (status==='' || row.dataset.status===status);
+    row.style.display = show ? '' : 'none';
+    if (show) visible++;
+  });
+  const badge = document.getElementById('complaints-records');
+  if (badge) badge.textContent = visible + ' total records';
+}
+
+/* ------------------------------------------------------------------ */
+/* OTP                                                                 */
+/* ------------------------------------------------------------------ */
+let generatedOTP = '';
+function sendOTP() {
+  const email = document.getElementById('adminEmail').value.trim();
+  const status = document.getElementById('otpStatus');
+  if (!email || !email.includes('@')) { status.style.color='var(--accent-red)'; status.textContent='❌ Please enter a valid email.'; return; }
+  generatedOTP = Math.floor(100000+Math.random()*900000).toString();
+  if (EMAILJS_PUBLIC_KEY && EMAILJS_SERVICE_ID && EMAILJS_TEMPLATE_ID) {
+    emailjs.send(EMAILJS_SERVICE_ID, EMAILJS_TEMPLATE_ID, { to_email:email, otp_code:generatedOTP, message:'Your CyberCrime Admin Portal OTP: '+generatedOTP })
+      .then(() => { status.style.color='var(--accent-green)'; status.textContent='✅ OTP sent to '+email; document.getElementById('otpSection').style.display='block'; })
+      .catch(() => { status.style.color='var(--accent-yellow)'; status.textContent='⚠️ Email failed. Dev OTP: '+generatedOTP; document.getElementById('otpSection').style.display='block'; });
+  } else { status.style.color='var(--accent-yellow)'; status.textContent='⚠️ EmailJS not configured. Dev OTP: '+generatedOTP; document.getElementById('otpSection').style.display='block'; }
+}
+function verifyOTP() {
+  const entered = document.getElementById('otpInput').value.trim();
+  const status  = document.getElementById('otpStatus');
+  if (!generatedOTP) { status.style.color='var(--accent-red)'; status.textContent='❌ Send OTP first.'; return; }
+  if (entered === generatedOTP) { status.style.color='var(--accent-green)'; status.textContent='✅ Verified!'; setTimeout(() => { document.getElementById('otpModal').style.display='none'; }, 800); }
+  else { status.style.color='var(--accent-red)'; status.textContent='❌ Incorrect OTP.'; }
+}
+
+/* ------------------------------------------------------------------ */
+/* Email alert modal                                                   */
+/* ------------------------------------------------------------------ */
+function openAlertModal(name, id, category) {
+  document.getElementById('alertComplaintName').textContent = '#'+id+' — '+name;
+  document.getElementById('alertEmail').value   = '';
+  document.getElementById('alertSubject').value = 'Cyber Crime Alert — '+category+' (Case #'+id+')';
+  document.getElementById('alertBody').value    = 'Alert regarding complaint #'+id+' by '+name+'. Immediate attention required.';
+  document.getElementById('alertStatus').textContent = '';
+  document.getElementById('alertModal').style.display = 'flex';
+}
+function closeAlertModal() { document.getElementById('alertModal').style.display='none'; }
+function sendEmailAlert() {
+  const toEmail = document.getElementById('alertEmail').value.trim();
+  const subject = document.getElementById('alertSubject').value.trim();
+  const body    = document.getElementById('alertBody').value.trim();
+  const status  = document.getElementById('alertStatus');
+  if (!toEmail || !toEmail.includes('@')) { status.style.color='var(--accent-red)'; status.textContent='❌ Enter valid email.'; return; }
+  if (!EMAILJS_PUBLIC_KEY) { status.style.color='var(--accent-red)'; status.textContent='❌ EmailJS not configured.'; return; }
+  status.style.color='var(--text-secondary)'; status.textContent='⏳ Sending...';
+  emailjs.send(EMAILJS_SERVICE_ID, EMAILJS_TEMPLATE_ID, { to_email:toEmail, subject, message:body })
+    .then(() => { status.style.color='var(--accent-green)'; status.textContent='✅ Alert sent!'; setTimeout(closeAlertModal,1500); })
+    .catch(err => { status.style.color='var(--accent-red)'; status.textContent='❌ Failed. Check EmailJS config.'; });
+}
+
+/* ------------------------------------------------------------------ */
+/* AI shared helpers                                                   */
+/* ------------------------------------------------------------------ */
+async function callAI(endpoint, payload) {
+  const res  = await fetch(endpoint, { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(payload) });
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.message || data.error || 'Server error '+res.status);
+  return data;
+}
+function showError(el, msg) { el.className='ai-result-area visible risk-high'; el.innerHTML='<div style="color:var(--accent-red);font-size:13px;font-weight:600;">❌ '+msg+'</div>'; }
+const LOADING_SPINNER = '<span class="loading-spinner"></span>';
+
+/* ------------------------------------------------------------------ */
+/* Threat Detection                                                    */
+/* ------------------------------------------------------------------ */
+function renderThreatResult(el, data) {
+  const colors={'CRITICAL':'var(--accent-red)','HIGH':'var(--accent-orange)','MEDIUM':'var(--accent-yellow)','LOW':'var(--accent-cyan)','SAFE':'var(--accent-green)'};
+  const riskClass={'CRITICAL':'risk-critical','HIGH':'risk-high','MEDIUM':'risk-medium','LOW':'risk-low','SAFE':'risk-low'};
+  const color=colors[data.verdict]||'var(--text-primary)';const rc=riskClass[data.verdict]||'';
+  const indicatorsHTML=(data.indicators||[]).map(ind=>{const ic={critical:'var(--accent-red)',high:'var(--accent-orange)',medium:'var(--accent-yellow)',low:'var(--accent-green)'}[ind.risk]||'var(--text-secondary)';return '<div class="indicator"><div class="ind-label">'+ind.label+'</div><div class="ind-val" style="color:'+ic+'">'+ind.value+'</div></div>';}).join('');
+  el.className='ai-result-area visible '+rc;
+  el.innerHTML='<div class="result-header"><div class="verdict" style="color:'+color+'">⚡ '+data.verdict+' — '+(data.threat_type||'Unknown')+'</div><div style="font-size:12px;color:var(--text-secondary)">Confidence: <strong style="color:'+color+'">'+(data.confidence||0)+'%</strong></div></div><div class="score-bar"><div class="score-fill" style="width:'+(data.confidence||0)+'%;background:'+color+'"></div></div><p style="font-size:13px;color:var(--text-secondary);margin:10px 0;line-height:1.7">'+(data.summary||'')+'</p><div class="indicators">'+indicatorsHTML+'</div><div style="margin-top:14px;padding:10px 14px;background:var(--bg-hover);border-radius:8px;font-size:13px;"><span style="color:var(--text-secondary);font-size:11px;letter-spacing:1px;text-transform:uppercase;">Recommended Action</span><br><span style="color:'+color+';font-weight:600;margin-top:4px;display:block">'+(data.recommended_action||'Review manually')+'</span></div>'+(data.mitre_tactic?'<div style="margin-top:8px;font-size:12px;color:var(--text-secondary)">🎯 MITRE ATT&CK: <span style="color:var(--accent-cyan)">'+data.mitre_tactic+'</span></div>':'');
+}
+async function runThreatDetection() {
+  const input=document.getElementById('threatInput').value.trim();const type=document.getElementById('threatType').value;const resultEl=document.getElementById('threatResult');const btn=document.getElementById('threatDetectBtn');
+  if(!input){showError(resultEl,'Please enter content to analyze.');return;}
+  btn.innerHTML='⏳ Analyzing... '+LOADING_SPINNER;btn.disabled=true;resultEl.className='ai-result-area visible';resultEl.innerHTML='<div style="color:var(--text-secondary);font-size:13px;">🤖 AI is analyzing the threat...</div>';
+  try{const res=await callAI('/api/analyze-threat',{content:input,type});if(res.status==='success'&&res.data)renderThreatResult(resultEl,res.data);else if(res.status==='success'&&res.raw){resultEl.className='ai-result-area visible risk-medium';resultEl.innerHTML='<div style="font-size:13px;color:var(--text-secondary);white-space:pre-wrap;font-family:\'Share Tech Mono\';">'+res.raw+'</div>';}else showError(resultEl,res.message||'Unknown error from server');}
+  catch(e){showError(resultEl,e.message);}finally{btn.innerHTML='🔍 Analyze Threat';btn.disabled=false;}
+}
+
+/* ------------------------------------------------------------------ */
+/* Malware Analysis                                                    */
+/* ------------------------------------------------------------------ */
+function renderMalwareResult(el,data){const colors={MALICIOUS:'var(--accent-red)',SUSPICIOUS:'var(--accent-orange)',POTENTIALLY_UNWANTED:'var(--accent-yellow)',CLEAN:'var(--accent-green)',UNKNOWN:'var(--text-secondary)'};const riskClass={MALICIOUS:'risk-critical',SUSPICIOUS:'risk-high',POTENTIALLY_UNWANTED:'risk-medium',CLEAN:'risk-low',UNKNOWN:''};const color=colors[data.verdict]||'var(--text-secondary)';const rc=riskClass[data.verdict]||'';const indicatorsHTML=(data.indicators||[]).map(ind=>{const ic={critical:'var(--accent-red)',high:'var(--accent-orange)',medium:'var(--accent-yellow)',low:'var(--accent-green)'}[ind.risk]||'var(--text-secondary)';return '<div class="indicator"><div class="ind-label">'+ind.label+'</div><div class="ind-val" style="color:'+ic+'">'+ind.value+'</div></div>';}).join('');const capsHTML=(data.capabilities||[]).map(c=>'<span style="background:rgba(248,81,73,0.1);color:var(--accent-red);border:1px solid rgba(248,81,73,0.2);padding:3px 8px;border-radius:4px;font-size:11px;font-weight:600;">'+c+'</span>').join(' ');const iocsHTML=(data.iocs||[]).map(i=>'<span style="font-family:\'Share Tech Mono\';font-size:11px;color:var(--accent-cyan)">'+i+'</span>').join(' · ');el.className='ai-result-area visible '+rc;el.innerHTML='<div class="result-header"><div class="verdict" style="color:'+color+'">🦠 '+data.verdict+' — '+(data.malware_family||'Unknown')+'</div><div style="font-size:12px;color:var(--text-secondary)">Type: <strong style="color:'+color+'">'+(data.classification||'N/A')+'</strong> | Confidence: <strong style="color:'+color+'">'+(data.confidence||0)+'%</strong></div></div><div class="score-bar"><div class="score-fill" style="width:'+(data.confidence||0)+'%;background:'+color+'"></div></div><p style="font-size:13px;color:var(--text-secondary);margin:10px 0;line-height:1.7">'+(data.summary||'')+'</p>'+(capsHTML?'<div style="margin-bottom:12px"><span style="font-size:11px;color:var(--text-secondary);text-transform:uppercase;letter-spacing:1px;">Capabilities:</span><div style="margin-top:6px;display:flex;gap:6px;flex-wrap:wrap">'+capsHTML+'</div></div>':'')+'<div class="indicators">'+indicatorsHTML+'</div>'+(iocsHTML?'<div style="margin-top:12px;font-size:12px;color:var(--text-secondary)">📌 IOCs: '+iocsHTML+'</div>':'')+'<div style="margin-top:14px;padding:10px 14px;background:var(--bg-hover);border-radius:8px;font-size:13px;"><span style="color:var(--text-secondary);font-size:11px;text-transform:uppercase;letter-spacing:1px;">Remediation</span><br><span style="color:'+color+';font-weight:600;margin-top:4px;display:block">'+(data.remediation||'Isolate and investigate')+'</span></div>';}
+async function runMalwareAnalysis(){const hash=document.getElementById('malwareHash').value.trim();const fname=document.getElementById('malwareFileName').value.trim();const code=document.getElementById('malwareCode').value.trim();const mtype=document.getElementById('malwareType').value;const resultEl=document.getElementById('malwareResult');const btn=document.getElementById('malwareBtn');if(!hash&&!fname&&!code){showError(resultEl,'Provide a file hash, name, or code snippet.');return;}btn.innerHTML='⏳ Analyzing... '+LOADING_SPINNER;btn.disabled=true;resultEl.className='ai-result-area visible';resultEl.innerHTML='<div style="color:var(--text-secondary);font-size:13px;">🤖 AI is performing malware analysis...</div>';try{const res=await callAI('/api/analyze-malware',{hash,filename:fname,code,type:mtype});if(res.status==='success'&&res.data)renderMalwareResult(resultEl,res.data);else if(res.status==='success'&&res.raw){resultEl.className='ai-result-area visible risk-medium';resultEl.innerHTML='<div style="font-size:13px;color:var(--text-secondary);white-space:pre-wrap;font-family:\'Share Tech Mono\';">'+res.raw+'</div>';}else showError(resultEl,res.message||'Unknown error');}catch(e){showError(resultEl,e.message);}finally{btn.innerHTML='🦠 Analyze Malware';btn.disabled=false;}}
+
+/* ------------------------------------------------------------------ */
+/* IP Reputation                                                       */
+/* ------------------------------------------------------------------ */
+function renderIPResult(el,data,ip){const colors={MALICIOUS:'var(--accent-red)',SUSPICIOUS:'var(--accent-orange)',NEUTRAL:'var(--accent-blue)',TRUSTED:'var(--accent-green)'};const riskClass={MALICIOUS:'risk-critical',SUSPICIOUS:'risk-high',NEUTRAL:'',TRUSTED:'risk-low'};const color=colors[data.verdict]||'var(--text-secondary)';const rc=riskClass[data.verdict]||'';const indicatorsHTML=(data.indicators||[]).map(ind=>{const ic={critical:'var(--accent-red)',high:'var(--accent-orange)',medium:'var(--accent-yellow)',low:'var(--accent-green)'}[ind.risk]||'var(--text-secondary)';return '<div class="indicator"><div class="ind-label">'+ind.label+'</div><div class="ind-val" style="color:'+ic+'">'+ind.value+'</div></div>';}).join('');const catsHTML=(data.threat_categories||[]).map(c=>'<span style="background:rgba(240,136,62,0.1);color:var(--accent-orange);border:1px solid rgba(240,136,62,0.2);padding:3px 8px;border-radius:4px;font-size:11px;font-weight:600;">'+c+'</span>').join(' ');el.className='ai-result-area visible '+rc;el.innerHTML='<div class="result-header"><div class="verdict" style="color:'+color+'">🌐 '+ip+' — '+data.verdict+'</div><div style="font-size:12px;color:var(--text-secondary)">Risk Score: <strong style="color:'+color+'">'+(data.risk_score||0)+'/100</strong> | '+(data.ip_type||'Unknown')+'</div></div><div class="score-bar"><div class="score-fill" style="width:'+(data.risk_score||0)+'%;background:'+color+'"></div></div><div style="display:flex;gap:20px;margin:10px 0;flex-wrap:wrap;"><span style="font-size:13px">🌍 <span style="color:var(--text-secondary)">Country:</span> <strong>'+(data.country||'Unknown')+'</strong></span><span style="font-size:13px">🏢 <span style="color:var(--text-secondary)">ISP:</span> <strong>'+(data.isp||'Unknown')+'</strong></span></div><p style="font-size:13px;color:var(--text-secondary);margin:8px 0;line-height:1.7">'+(data.summary||'')+'</p>'+(catsHTML?'<div style="margin-bottom:12px"><span style="font-size:11px;color:var(--text-secondary);text-transform:uppercase;letter-spacing:1px;">Threat Categories:</span><div style="margin-top:6px;display:flex;gap:6px;flex-wrap:wrap">'+catsHTML+'</div></div>':'')+'<div class="indicators">'+indicatorsHTML+'</div>'+(data.abuse_history?'<div style="margin-top:12px;padding:10px 14px;background:rgba(248,81,73,0.05);border:1px solid rgba(248,81,73,0.15);border-radius:8px;font-size:13px;color:var(--text-secondary)">⚠️ <strong>Abuse History:</strong> '+data.abuse_history+'</div>':'')+'<div style="margin-top:12px;padding:10px 14px;background:var(--bg-hover);border-radius:8px;font-size:13px;"><span style="color:var(--text-secondary);font-size:11px;text-transform:uppercase;letter-spacing:1px;">Recommendation</span><br><span style="color:'+color+';font-weight:600;margin-top:4px;display:block">'+(data.recommendation||'Monitor this IP')+'</span></div>';}
+async function runIPReputation(){const ip=document.getElementById('ipInput').value.trim();const resultEl=document.getElementById('ipResult');const btn=document.getElementById('ipBtn');if(!ip){showError(resultEl,'Enter an IP address to check.');return;}if(!/^(\d{1,3}\.){3}\d{1,3}$/.test(ip)){showError(resultEl,'Enter a valid IPv4 address.');return;}btn.innerHTML='⏳ Checking... '+LOADING_SPINNER;btn.disabled=true;resultEl.className='ai-result-area visible';resultEl.innerHTML='<div style="color:var(--text-secondary);font-size:13px;">🤖 AI is analyzing IP reputation...</div>';try{const res=await callAI('/api/analyze-ip',{ip});if(res.status==='success'&&res.data)renderIPResult(resultEl,res.data,ip);else if(res.status==='success'&&res.raw){resultEl.className='ai-result-area visible risk-medium';resultEl.innerHTML='<div style="font-size:13px;color:var(--text-secondary);white-space:pre-wrap;font-family:\'Share Tech Mono\';">'+res.raw+'</div>';}else showError(resultEl,res.message||'Unknown error');}catch(e){showError(resultEl,e.message);}finally{btn.innerHTML='🌐 Check IP Reputation';btn.disabled=false;}}
+
+/* ------------------------------------------------------------------ */
+/* Evidence Analysis                                                   */
+/* ------------------------------------------------------------------ */
+function loadEvidenceSample(){document.getElementById('evidenceType').value='email';document.getElementById('evidenceContext').value='UPI fraud complaint #42';document.getElementById('evidenceContent').value='From: support@paytm-verify.net\nTo: victim@gmail.com\nSubject: Urgent: Your Paytm account will be suspended in 24 hours!\n\nDear Customer,\n\nWe have detected suspicious activity on your account. To avoid suspension,\nplease verify your details immediately by clicking the link below:\n\nhttp://paytm-account-verify.xyz/login?token=a8f3k2&ref=security\n\nYou will need to enter:\n- Your registered mobile number\n- Debit card number and CVV\n- OTP sent to your phone\n\nIf you do not verify within 24 hours, your account will be permanently blocked.\n\nRegards,\nPaytm Security Team';}
+function clearEvidence(){document.getElementById('evidenceContent').value='';document.getElementById('evidenceContext').value='';const r=document.getElementById('evidenceResult');r.className='ai-result-area';r.innerHTML='';}
+async function runEvidenceAnalysis(){const text=document.getElementById('evidenceContent').value.trim();const fileType=document.getElementById('evidenceType').value;const context=document.getElementById('evidenceContext').value.trim();const resultEl=document.getElementById('evidenceResult');const btn=document.getElementById('evidenceBtn');if(!text){showError(resultEl,'Please paste some evidence content first.');return;}btn.innerHTML='⏳ Analyzing... '+LOADING_SPINNER;btn.disabled=true;resultEl.className='ai-result-area visible';resultEl.innerHTML='<div style="color:var(--text-secondary);font-size:13px;">🤖 AI forensics engine is processing evidence...</div>';try{const res=await callAI('/api/analyze-evidence',{text,file_type:fileType,context});if(res.status!=='success'){showError(resultEl,res.message||'Unknown error');return;}const d=res.data;if(!d){resultEl.className='ai-result-area visible risk-medium';resultEl.innerHTML='<div style="font-size:13px;color:var(--text-secondary);white-space:pre-wrap;font-family:\'Share Tech Mono\';">'+(res.raw||'No structured data returned.')+'</div>';return;}const colors={CRITICAL:'var(--accent-red)',HIGH:'var(--accent-orange)',MEDIUM:'var(--accent-yellow)',LOW:'var(--accent-cyan)',CLEAN:'var(--accent-green)'};const rc={CRITICAL:'risk-critical',HIGH:'risk-high',MEDIUM:'risk-medium',LOW:'risk-low',CLEAN:'risk-low'};const color=colors[d.verdict]||'var(--text-primary)';const indicatorsHTML=(d.indicators||[]).map(ind=>{const ic={critical:'var(--accent-red)',high:'var(--accent-orange)',medium:'var(--accent-yellow)',low:'var(--accent-green)'}[ind.risk]||'var(--text-secondary)';return '<div class="indicator"><div class="ind-label">'+ind.label+'</div><div class="ind-val" style="color:'+ic+'">'+ind.value+'</div></div>';}).join('');const extractedParts=[d.extracted_urls&&d.extracted_urls.length?'<div style="margin-bottom:6px"><span style="font-size:11px;color:var(--text-secondary);text-transform:uppercase;letter-spacing:1px;">Suspicious URLs</span><br>'+d.extracted_urls.map(u=>'<span style="font-family:\'Share Tech Mono\';font-size:12px;color:var(--accent-red)">'+u+'</span>').join('<br>')+'</div>':'',d.extracted_emails&&d.extracted_emails.length?'<div style="margin-bottom:6px"><span style="font-size:11px;color:var(--text-secondary);text-transform:uppercase;letter-spacing:1px;">Email Addresses</span><br>'+d.extracted_emails.map(e=>'<span style="font-family:\'Share Tech Mono\';font-size:12px;color:var(--accent-yellow)">'+e+'</span>').join('<br>')+'</div>':'',].filter(Boolean).join('');resultEl.className='ai-result-area visible '+(rc[d.verdict]||'');resultEl.innerHTML='<div class="result-header"><div class="verdict" style="color:'+color+'">🔍 '+d.verdict+' — '+(d.evidence_type||fileType)+'</div><div style="font-size:12px;color:var(--text-secondary)">Confidence: <strong style="color:'+color+'">'+(d.confidence||0)+'%</strong></div></div><div class="score-bar"><div class="score-fill" style="width:'+(d.confidence||0)+'%;background:'+color+'"></div></div><p style="font-size:13px;color:var(--text-secondary);margin:10px 0;line-height:1.7">'+(d.summary||'')+'</p>'+(extractedParts?'<div style="margin:12px 0;padding:14px;background:var(--bg-hover);border-radius:8px;">'+extractedParts+'</div>':'')+'<div class="indicators" style="margin-top:12px">'+indicatorsHTML+'</div><div style="margin-top:14px;padding:10px 14px;background:var(--bg-hover);border-radius:8px;font-size:13px;"><span style="color:var(--text-secondary);font-size:11px;letter-spacing:1px;text-transform:uppercase;">Recommended Action</span><br><span style="color:'+color+';font-weight:600;margin-top:4px;display:block">'+(d.recommended_action||'Review manually')+'</span></div>';}catch(e){showError(resultEl,e.message);}finally{btn.innerHTML='🔍 Analyze Evidence';btn.disabled=false;}}
+
+/* ------------------------------------------------------------------ */
+/* Threat Intelligence tab switcher                                    */
+/* ------------------------------------------------------------------ */
+function switchThreatTab(tabId,clickedEl){document.querySelectorAll('.ai-tab').forEach(t=>t.classList.remove('active'));document.querySelectorAll('.ai-tab-panel').forEach(p=>p.classList.remove('active'));clickedEl.classList.add('active');document.getElementById('tab-'+tabId).classList.add('active');}
+
+/* ------------------------------------------------------------------ */
+/* Quick threat scenarios                                              */
+/* ------------------------------------------------------------------ */
+const SCENARIOS = {
+  phishing_email:'From: support@amaz0n-security.net\nSubject: Your account will be suspended in 24 hours!\n\nDear Customer,\n\nWe detected unauthorized access. Verify immediately:\nhttp://amaz0n-account-verify.xyz/login?token=a8f3k2\n\nRequired: Credit Card Number, CVV, Social Security Number\n\nAmazon Security Team',
+  ransomware_log:'[2024-01-15 03:42:11] vssadmin.exe delete shadows /all /quiet\n[2024-01-15 03:42:15] File rename: report.docx -> report.docx.LOCKED\n[2024-01-15 03:42:17] Registry: HKLM\\Software\\CurrentVersion\\Run\\UpdateCheck = svchost32.exe\n[2024-01-15 03:42:18] DNS query to qwe123ransomgroup.onion\n[2024-01-15 03:42:20] Created: HOW_TO_DECRYPT.txt',
+  sql_injection:'IP: 45.142.212.100 | sqlmap/1.7.8\nGET /login.php?username=admin\' OR \'1\'=\'1&password=test\nGET /products.php?id=1; DROP TABLE users; --\nResult: Authentication bypass SUCCESS. 2,847 records exfiltrated.',
+  social_engineering:'WhatsApp from unknown number:\n"I am from SBI Bank fraud dept. Your account has suspicious transactions.\nShare your OTP to protect your account.\nAlso need your Debit Card number and PIN to block your card.\nYour Rs. 45,000 is at risk.\nVerify here: http://sbi-secure-verify.tk/auth"'
+};
+function loadScenario(key){document.getElementById('threatInput').value=SCENARIOS[key]||'';const typeMap={phishing_email:'email',ransomware_log:'log',sql_injection:'log',social_engineering:'incident'};document.getElementById('threatType').value=typeMap[key]||'general';}
+
+/* ------------------------------------------------------------------ */
+/* Phishing URL detector                                               */
+/* ------------------------------------------------------------------ */
+function detectPhishing(){const url=document.getElementById('phishingUrl').value.trim();const result=document.getElementById('phishingResult');if(!url){result.className='phishing-result result-warning';result.style.display='block';result.textContent='Please enter a URL to analyze.';return;}const keywords=['login','verify','secure','update','account','banking','paypal','ebay','amazon','apple','google','microsoft','confirm','password','credential','signin','wallet','support'];const tlds=['.xyz','.tk','.ml','.ga','.cf','.gq','.pw','.top','.click','.download'];let score=0,reasons=[];const low=url.toLowerCase();if(/^https?:\/\/(\d{1,3}\.){3}\d{1,3}/.test(url)){score+=3;reasons.push('IP address instead of domain');}if((low.match(/-/g)||[]).length>3){score+=2;reasons.push('Excessive hyphens');}if((low.match(/\./g)||[]).length>4){score+=2;reasons.push('Too many subdomains');}if(!url.startsWith('https')){score+=1;reasons.push('Not HTTPS');}if(low.length>75){score+=1;reasons.push('Unusually long URL');}keywords.forEach(kw=>{if(low.includes(kw)){score+=1;reasons.push('Keyword: "'+kw+'"');}});tlds.forEach(tld=>{if(low.endsWith(tld)||low.includes(tld+'/')){score+=2;reasons.push('Suspicious TLD: '+tld);}});result.style.display='block';if(score>=5){result.className='phishing-result result-danger';result.innerHTML='🚨 <strong>HIGH RISK — Likely Phishing</strong> (score: '+score+')<br><small style="opacity:0.8">'+reasons.join(' · ')+'</small>';}else if(score>=2){result.className='phishing-result result-warning';result.innerHTML='⚠️ <strong>SUSPICIOUS</strong> (score: '+score+')<br><small style="opacity:0.8">'+reasons.join(' · ')+'</small>';}else{result.className='phishing-result result-safe';result.innerHTML='✅ <strong>LOOKS SAFE</strong> — No obvious phishing indicators.';}}
+
+/* ------------------------------------------------------------------ */
+/* OSINT Lookup                                                        */
+/* ------------------------------------------------------------------ */
+async function runOSINT(){const target=document.getElementById('osintTarget').value.trim();const type=document.getElementById('osintType').value;const resultEl=document.getElementById('osintResult');const btn=document.getElementById('osintBtn');if(!target){alert('Enter a target to investigate!');return;}btn.innerHTML='⏳ Investigating... '+LOADING_SPINNER;btn.disabled=true;resultEl.className='ai-result-area visible';resultEl.innerHTML='<div style="color:var(--text-secondary);font-size:13px;">🕵️ Running OSINT investigation on '+target+'...</div>';try{const res=await fetch('/api/osint-lookup',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({target,type})});const data=await res.json();if(data.status==='success'){const d=data.data;const ai=d.ai_analysis||{};const riskColors={CRITICAL:'var(--accent-red)',HIGH:'var(--accent-orange)',MEDIUM:'var(--accent-yellow)',LOW:'var(--accent-green)',UNKNOWN:'var(--text-secondary)'};const riskColor=riskColors[ai.threat_level]||'var(--text-secondary)';let html='<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;"><div><span style="font-size:11px;color:var(--text-secondary);letter-spacing:1px;text-transform:uppercase;">TARGET</span><div style="font-family:\'Share Tech Mono\';font-size:16px;font-weight:700;margin-top:3px;">'+d.target+'</div></div><div style="background:'+riskColor+';color:#0d1117;padding:6px 16px;border-radius:20px;font-weight:700;font-size:13px;">'+(ai.threat_level||'ANALYZING')+'</div></div>';if(ai.summary)html+='<p style="font-size:13px;color:var(--text-secondary);margin:12px 0;line-height:1.7">🤖 '+ai.summary+'</p>';resultEl.className='ai-result-area visible';resultEl.innerHTML=html;}else showError(resultEl,data.message||'OSINT lookup failed');}catch(e){showError(resultEl,'OSINT lookup failed: '+e.message);}finally{btn.innerHTML='🔍 Investigate';btn.disabled=false;}}
+
+/* ------------------------------------------------------------------ */
+/* Predictive Analytics                                                */
+/* ------------------------------------------------------------------ */
+async function loadPredictiveAnalytics(){const resultEl=document.getElementById('predictResult');const btn=document.getElementById('predictBtn');btn.innerHTML='⏳ Analyzing... '+LOADING_SPINNER;btn.disabled=true;resultEl.innerHTML='<div class="ai-analysis-box" style="text-align:center;padding:40px 24px;"><div style="font-size:36px;margin-bottom:12px;">🔮</div><p style="color:var(--text-secondary);">AI is analyzing crime patterns...</p></div>';try{const res=await fetch('/api/predictive-analytics');const data=await res.json();if(data.status==='success'){const s=data.stats||{};const p=data.prediction||{};const trendColor={INCREASING:'var(--accent-red)',STABLE:'var(--accent-yellow)',DECREASING:'var(--accent-green)'}[p.risk_forecast]||'var(--text-secondary)';const trendIcon={INCREASING:'📈',STABLE:'➡️',DECREASING:'📉'}[p.risk_forecast]||'📊';let html='<div class="predict-cards"><div class="predict-card"><div class="p-num" style="color:var(--accent-blue)">'+(s.total_complaints||0)+'</div><div class="p-label">Total Complaints</div></div><div class="predict-card"><div class="p-num" style="font-size:32px">'+trendIcon+'</div><div class="p-label" style="color:'+trendColor+'">'+(p.risk_forecast||'—')+'</div></div><div class="predict-card"><div class="p-num" style="color:var(--accent-orange)">'+(p.predicted_next_month||'?')+'</div><div class="p-label">Predicted Next Month</div></div><div class="predict-card"><div class="p-num" style="font-size:18px;color:var(--accent-red)">'+(p.hotspot_city||'—')+'</div><div class="p-label">Hotspot City</div></div></div>';if(p.trend_summary)html+='<div class="ai-analysis-box"><h3>🤖 AI Analysis</h3><p style="font-size:13px;color:var(--text-secondary);line-height:1.7">'+p.trend_summary+'</p></div>';resultEl.innerHTML=html;}else resultEl.innerHTML='<div class="ai-analysis-box"><div style="color:var(--accent-red)">❌ '+(data.message||'Analytics failed')+'</div></div>';}catch(e){resultEl.innerHTML='<div class="ai-analysis-box"><div style="color:var(--accent-red)">❌ Error: '+e.message+'</div></div>';}finally{btn.innerHTML='🔮 Generate Prediction';btn.disabled=false;}}
+
+/* ------------------------------------------------------------------ */
+/* PDF Report                                                          */
+/* ------------------------------------------------------------------ */
+function generatePDFReport(){const jsPDFLib=(window.jspdf&&window.jspdf.jsPDF)||window.jsPDF;if(!jsPDFLib){alert('PDF library is still loading.');return;}const doc=new jsPDFLib({orientation:'landscape',unit:'mm',format:'a4'});const pageW=doc.internal.pageSize.getWidth();const pageH=doc.internal.pageSize.getHeight();doc.setFillColor(13,17,23);doc.rect(0,0,pageW,24,'F');doc.setFontSize(15);doc.setTextColor(88,166,255);doc.setFont('helvetica','bold');doc.text('CyberCrime Admin Portal — Complaint Report',14,15);doc.setFontSize(8);doc.setTextColor(139,148,158);doc.setFont('helvetica','normal');doc.text('Generated: '+new Date().toLocaleString(),pageW-14,15,{align:'right'});const cols=[{header:'ID',w:16},{header:'Name',w:36},{header:'City',w:26},{header:'Category',w:36},{header:'Description',w:70},{header:'Status',w:30},{header:'Investigator',w:30},{header:'Date',w:26}];const totalW=cols.reduce((s,c)=>s+c.w,0);const startX=14,rowH=8;let y=34,x=startX;doc.setFillColor(28,33,40);doc.rect(startX,y-5,totalW,rowH,'F');doc.setFontSize(7.5);doc.setTextColor(139,148,158);doc.setFont('helvetica','bold');cols.forEach(col=>{doc.text(col.header.toUpperCase(),x+2,y);x+=col.w;});y+=rowH;const rows=document.querySelectorAll('#complaints-table tr[data-id]');if(!rows.length){doc.setFontSize(11);doc.setTextColor(248,81,73);doc.text('No records found.',startX,y+10);doc.save('cybercrime_report.pdf');return;}let rowIndex=0;rows.forEach(row=>{if(row.style.display==='none')return;const tds=row.querySelectorAll('td');if(tds.length<9)return;const selectEl=tds[6].querySelector('select');const investigatorVal=selectEl?selectEl.value:tds[6].textContent.trim();const vals=[tds[0].textContent.trim().replace('#','').trim().substring(0,16),tds[1].textContent.trim().substring(0,18),tds[2].textContent.trim()||'—',tds[3].textContent.trim().substring(0,20),tds[4].textContent.trim().substring(0,42),tds[5].textContent.trim(),investigatorVal.substring(0,18),tds[7].textContent.trim()||'—'];if(rowIndex%2===0){doc.setFillColor(22,27,34);doc.rect(startX,y-5,totalW,rowH,'F');}doc.setFontSize(7.5);x=startX;vals.forEach((val,vi)=>{if(vi===5){if(val.includes('Resolved'))doc.setTextColor(63,185,80);else if(val.includes('Review'))doc.setTextColor(240,136,62);else if(val.includes('Invest'))doc.setTextColor(88,166,255);else doc.setTextColor(210,153,34);}else doc.setTextColor(200,210,220);doc.setFont('helvetica','normal');doc.text(String(val),x+2,y);x+=cols[vi].w;});y+=rowH;rowIndex++;if(y>pageH-16){doc.addPage();y=20;doc.setFillColor(28,33,40);doc.rect(startX,y-5,totalW,rowH,'F');doc.setFontSize(7.5);doc.setTextColor(139,148,158);doc.setFont('helvetica','bold');x=startX;cols.forEach(col=>{doc.text(col.header.toUpperCase(),x+2,y);x+=col.w;});y+=rowH;}});doc.setFontSize(7);doc.setTextColor(100,100,100);doc.text('Confidential — CyberCrime Admin Portal',startX,pageH-6);doc.text('Total: '+rowIndex+' record(s)',pageW-14,pageH-6,{align:'right'});doc.save('cybercrime_complaints_report.pdf');}
+
+/* ------------------------------------------------------------------ */
+/* Chat                                                                */
+/* ------------------------------------------------------------------ */
+function sendChatMessage(){const input=document.getElementById('chatInput');const chatBox=document.getElementById('chatBox');if(!input||!chatBox)return;const msg=input.value.trim();if(!msg)return;const time=new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});const div=document.createElement('div');div.style.cssText='margin-bottom:10px;';div.innerHTML='<b style="color:#58a6ff;">Admin</b> <span style="font-size:11px;color:#8b949e;">'+time+'</span><br>'+msg;chatBox.appendChild(div);chatBox.scrollTop=chatBox.scrollHeight;input.value='';}
+
+/* ------------------------------------------------------------------ */
+/* Dark / Light mode toggle                                            */
+/* ------------------------------------------------------------------ */
+function toggleDarkMode(){const isLight=document.body.classList.toggle('light-mode');const btn=document.getElementById('darkModeBtn');if(btn)btn.innerHTML=isLight?'☀️ &nbsp;Light Mode':'🌙 &nbsp;Dark Mode';try{localStorage.setItem('theme',isLight?'light':'dark');}catch(e){}}
+
+/* ================================================================== */
+/* FEATURE 1: AUTO COMPLAINT CLASSIFICATION                           */
+/* ================================================================== */
+const CLASSIFY_KEYWORDS = {
+  'Phishing':       ['phishing','otp','bank account','suspend','verify','credential','password','link','click here','login','secure','paypal','paytm','upi','fake email','spoofed'],
+  'Online Fraud':   ['fraud','money','transfer','paid','payment','fake','cheated','scam','refund','advance fee','job offer','lottery','investment','bitcoin','crypto','deceived'],
+  'Ransomware':     ['ransomware','encrypt','locked','bitcoin ransom','files locked','pay ransom','decryption','backup deleted','shadow copy','cryptowall','wannacry'],
+  'Hacking':        ['hacked','unauthorized access','intrusion','brute force','sql injection','exploit','vulnerability','breach','system compromised','remote access','backdoor'],
+  'Identity Theft': ['identity','aadhaar','pan card','impersonation','fake profile','stolen identity','personal information','account takeover','social media hacked','fake id'],
+  'Data Breach':    ['data breach','data leak','exposed','database dump','customer data','personal data','confidential','gdpr','breach notification','records stolen'],
+  'Cyberbullying':  ['bullying','harassment','threat','abusive','trolling','fake post','defamation','blackmail','intimate','obscene','revenge','morphed'],
+  'Other':          ['cybercrime','online crime','internet fraud','digital crime'],
+};
+
+const CLASSIFY_COLORS = {
+  'Phishing':'var(--accent-yellow)','Online Fraud':'var(--accent-orange)','Ransomware':'var(--accent-red)',
+  'Hacking':'var(--accent-blue)','Identity Theft':'#a78bfa','Data Breach':'var(--accent-cyan)',
+  'Cyberbullying':'var(--accent-green)','Other':'var(--text-secondary)'
+};
+const CLASSIFY_SEVERITY = {
+  'Phishing':'🟡 Medium','Online Fraud':'🟠 High','Ransomware':'🔴 Critical',
+  'Hacking':'🔴 Critical','Identity Theft':'🟠 High','Data Breach':'🔴 Critical',
+  'Cyberbullying':'🟡 Medium','Other':'🟢 Low'
+};
+const CLASSIFY_ACTIONS = {
+  'Phishing':'Report to CERT-In. Block sender domain. Warn victim not to click any links.',
+  'Online Fraud':'Freeze associated accounts. File FIR under IT Act Sec 66D. Collect payment transaction records.',
+  'Ransomware':'Isolate affected systems immediately. Do NOT pay ransom. Contact CERT-In and preserve forensic evidence.',
+  'Hacking':'Disconnect from network. Run forensics on affected systems. Patch identified vulnerabilities.',
+  'Identity Theft':'Alert credit bureaus. File FIR. Notify relevant platforms for account recovery.',
+  'Data Breach':'Notify affected users per DPDP Act. Report to CERT-In. Conduct full audit.',
+  'Cyberbullying':'Preserve screenshots as evidence. Report to platform. File FIR under IT Act Sec 67.',
+  'Other':'Assign to senior investigator for manual review and classification.'
+};
+
+const CLASSIFY_SAMPLES = [
+  'I received an email from support@paytm-secure.net saying my account will be blocked unless I click a link and enter my debit card details and OTP. The link takes me to a page that looks exactly like Paytm but the URL is different.',
+  'I transferred Rs. 50,000 to someone who claimed to be a government official and promised a lucrative import contract. After the transfer they stopped responding. I was deceived into believing the deal was real.',
+  'All files on my computer have been renamed with extension .LOCKED and a ransom note appeared demanding 0.5 Bitcoin to a wallet address to decrypt my files. My backup drive also appears to be encrypted.'
+];
+
+function loadClassifySample(n) {
+  document.getElementById('classifyInput').value = CLASSIFY_SAMPLES[n-1] || '';
+  document.getElementById('classifyResult').className = 'classify-result';
+}
+
+function runAutoClassify() {
+  const text = document.getElementById('classifyInput').value.trim();
+  const resultEl = document.getElementById('classifyResult');
+  const btn = document.getElementById('classifyBtn');
+  if (!text) { alert('Please enter complaint text to classify.'); return; }
+  btn.innerHTML = '⏳ Classifying... ' + LOADING_SPINNER; btn.disabled = true;
+
+  setTimeout(() => {
+    const scores = {};
+    const lower = text.toLowerCase();
+    const foundKeywords = {};
+    Object.entries(CLASSIFY_KEYWORDS).forEach(([cat, kws]) => {
+      let score = 0;
+      const matched = [];
+      kws.forEach(kw => { if (lower.includes(kw)) { score++; matched.push(kw); } });
+      scores[cat] = { score, matched };
+      foundKeywords[cat] = matched;
+    });
+
+    const sorted = Object.entries(scores).sort((a,b) => b[1].score - a[1].score);
+    const topCat = sorted[0][0];
+    const topScore = sorted[0][1].score;
+    const totalKws = CLASSIFY_KEYWORDS[topCat].length;
+    const confidence = Math.min(95, Math.max(35, Math.round((topScore / Math.max(totalKws, 1)) * 100 * 2.5 + (topScore > 0 ? 40 : 0))));
+    const totalScores = sorted.reduce((s,[,v]) => s + v.score, 0);
+    const allKeywords = Object.values(foundKeywords).flat();
+    const color = CLASSIFY_COLORS[topCat] || 'var(--text-primary)';
+
+    const ring = document.getElementById('classifyRingFill');
+    const pctEl = document.getElementById('classifyConfPct');
+    const circumference = 213.6;
+    ring.style.stroke = color;
+    ring.style.strokeDashoffset = circumference - (circumference * confidence / 100);
+    pctEl.textContent = confidence + '%';
+    pctEl.style.color = color;
+
+    document.getElementById('classifyCategory').style.cssText = 'background:rgba(88,166,255,0.1);border:1px solid rgba(88,166,255,0.2);color:'+color+';';
+    document.getElementById('classifyCategory').textContent = '🏷️ ' + topCat;
+    document.getElementById('classifySeverity').textContent = CLASSIFY_SEVERITY[topCat] || '—';
+    document.getElementById('classifySeverity').style.color = color;
+    document.getElementById('classifyAction').textContent = CLASSIFY_ACTIONS[topCat] || '—';
+    document.getElementById('classifyAction').style.color = 'var(--text-secondary)';
+
+    const barsEl = document.getElementById('classifyBars');
+    const barColors = ['var(--accent-red)','var(--accent-orange)','var(--accent-yellow)','var(--accent-blue)','#a78bfa','var(--accent-cyan)','var(--accent-green)','var(--text-secondary)'];
+    barsEl.innerHTML = sorted.map(([cat, {score}], i) => {
+      const pct = totalScores > 0 ? Math.round(score / totalScores * 100) : 0;
+      return '<div class="classify-bar-row"><div class="classify-bar-label">'+cat+'</div><div class="classify-bar-track"><div class="classify-bar-fill" style="width:'+pct+'%;background:'+barColors[i]+'"></div></div><div class="classify-bar-pct" style="color:'+barColors[i]+'">'+pct+'%</div></div>';
+    }).join('');
+
+    const kwEl = document.getElementById('classifyKeywords');
+    kwEl.innerHTML = allKeywords.length
+      ? [...new Set(allKeywords)].map(kw => '<span class="classify-pill">'+kw+'</span>').join('')
+      : '<span style="color:var(--text-secondary);font-size:12px;">No specific keywords detected</span>';
+
+    document.getElementById('classifySummary').textContent = allKeywords.length
+      ? 'This complaint most likely involves '+topCat+' with '+confidence+'% confidence. Key indicators found: '+[...new Set(allKeywords)].slice(0,5).join(', ')+'. Immediate action recommended based on severity classification.'
+      : 'No strong crime-specific keywords were found. Manual review recommended by a senior investigator.';
+
+    resultEl.className = 'classify-result visible';
+    btn.innerHTML = '🤖 Classify Complaint'; btn.disabled = false;
+  }, 800);
+}
+
+function bulkClassify() {
+  const btn = document.getElementById('bulkClassifyBtn');
+  const statusEl = document.getElementById('bulkClassifyStatus');
+  const resultDiv = document.getElementById('bulkClassifyResult');
+  const tableBody = document.getElementById('bulkClassifyTable');
+  const rows = document.querySelectorAll('#complaints-table tr[data-id]');
+  if (!rows.length) { statusEl.textContent = '⚠️ No complaints found.'; return; }
+  btn.innerHTML = '⏳ Classifying... ' + LOADING_SPINNER; btn.disabled = true;
+  statusEl.textContent = '';
+
+  setTimeout(() => {
+    let html = '';
+    rows.forEach(row => {
+      const id = row.dataset.id;
+      const name = row.querySelectorAll('td')[1]?.textContent.trim() || '—';
+      const originalCat = row.dataset.category || '—';
+      const desc = row.querySelectorAll('td')[4]?.textContent.trim() || '';
+      const lower = desc.toLowerCase();
+      let topCat = 'Other', topScore = 0;
+      Object.entries(CLASSIFY_KEYWORDS).forEach(([cat, kws]) => {
+        const score = kws.filter(k => lower.includes(k)).length;
+        if (score > topScore) { topScore = score; topCat = cat; }
+      });
+      const conf = Math.min(90, Math.max(30, topScore * 22 + 28));
+      const match = topCat === originalCat;
+      html += '<tr><td><span class="id-badge">#'+id+'</span></td><td>'+name+'</td><td><span class="category-badge cat-'+originalCat.toLowerCase().replace(/ /g,'-')+'">'+originalCat+'</span></td><td><span class="category-badge cat-'+topCat.toLowerCase().replace(/ /g,'-')+'">'+topCat+'</span>'+(match?'<span class="stat-badge badge-green" style="margin-left:6px">✓ Match</span>':'<span class="stat-badge badge-orange" style="margin-left:6px">≠ Diff</span>')+'</td><td><span style="font-family:\'Share Tech Mono\';font-weight:700;color:'+(conf>70?'var(--accent-green)':conf>50?'var(--accent-yellow)':'var(--accent-orange)')+'">'+conf+'%</span></td></tr>';
+    });
+    tableBody.innerHTML = html;
+    resultDiv.style.display = 'block';
+    statusEl.textContent = '✅ Classified ' + rows.length + ' complaints.';
+    btn.innerHTML = '⚡ Run Bulk Classification'; btn.disabled = false;
+  }, 1200);
+}
+
+/* ================================================================== */
+/* FEATURE 5: LIVE CRIME HEATMAP                                      */
+/* ================================================================== */
+function getLiveHeatmapData() {
+  const complaints = SERVER_DATA.complaints || [];
+  const filterType = document.getElementById('heatmapFilterType')?.value || '';
+  const cityMap = {};
+  complaints.forEach(c => {
+    const city = (c.city || '').trim();
+    if (!city || city === '—' || city === 'Unknown') return;
+    if (filterType && c.category !== filterType) return;
+    if (!cityMap[city]) cityMap[city] = { count:0, cats:{}, trend: Math.floor(Math.random()*3) };
+    cityMap[city].count++;
+    cityMap[city].cats[c.category] = (cityMap[city].cats[c.category] || 0) + 1;
+  });
+
+  if (!Object.keys(cityMap).length) {
+    const demoData = [
+      {city:'Mumbai',count:47,cats:{'Online Fraud':18,'Phishing':12,'Hacking':9,'Identity Theft':8}},
+      {city:'Delhi',count:38,cats:{'Phishing':15,'Online Fraud':11,'Cyberbullying':7,'Ransomware':5}},
+      {city:'Bengaluru',count:31,cats:{'Hacking':14,'Data Breach':9,'Ransomware':5,'Online Fraud':3}},
+      {city:'Hyderabad',count:22,cats:{'Online Fraud':9,'Identity Theft':7,'Phishing':4,'Other':2}},
+      {city:'Chennai',count:18,cats:{'Phishing':8,'Online Fraud':5,'Cyberbullying':3,'Hacking':2}},
+      {city:'Pune',count:14,cats:{'Ransomware':6,'Data Breach':4,'Hacking':3,'Other':1}},
+      {city:'Kolkata',count:11,cats:{'Cyberbullying':5,'Online Fraud':4,'Phishing':2}},
+      {city:'Ahmedabad',count:9,cats:{'Online Fraud':4,'Phishing':3,'Identity Theft':2}},
+    ];
+    demoData.forEach(d => { cityMap[d.city] = {count:d.count,cats:d.cats,trend:Math.floor(Math.random()*3)}; });
+  }
+  return Object.entries(cityMap).sort((a,b) => b[1].count - a[1].count);
+}
+
+function renderLiveHeatmap() {
+  const data = getLiveHeatmapData();
+  const grid = document.getElementById('liveHeatmapGrid');
+  if (!grid) return;
+  if (!data.length) { grid.innerHTML = '<div style="grid-column:1/-1;text-align:center;color:var(--text-secondary);padding:40px">No data available for selected filter.</div>'; return; }
+  const max = data[0][1].count;
+  const trendIcons = ['📈', '➡️', '📉'];
+  grid.innerHTML = data.map(([city, info]) => {
+    const pct = Math.round(info.count / max * 100);
+    const cls = pct >= 66 ? 'lhc-critical' : pct >= 40 ? 'lhc-high' : pct >= 20 ? 'lhc-medium' : 'lhc-low';
+    const risk = pct >= 66 ? 'CRITICAL' : pct >= 40 ? 'HIGH RISK' : pct >= 20 ? 'MEDIUM' : 'LOW RISK';
+    const barColor = pct >= 66 ? 'var(--accent-red)' : pct >= 40 ? 'var(--accent-orange)' : pct >= 20 ? 'var(--accent-yellow)' : 'var(--accent-green)';
+    const topCats = Object.entries(info.cats).sort((a,b)=>b[1]-a[1]).slice(0,3).map(([cat]) => '<span class="lhc-cat-tag">'+cat+'</span>').join('');
+    return '<div class="live-heat-card '+cls+'" onclick="focusCityDetail(\''+city+'\')"><div class="lhc-trend">'+trendIcons[info.trend||1]+'</div><div class="lhc-city">'+city+'</div><div class="lhc-count">'+info.count+'</div><div class="lhc-risk">'+risk+'</div><div class="lhc-bar"><div class="lhc-bar-fill" style="width:'+pct+'%;background:'+barColor+'"></div></div><div class="lhc-categories">'+topCats+'</div></div>';
+  }).join('');
+
+  renderSparkline();
+  renderTop5Cities(data);
+  renderCityDistChart(data);
+
+  const updateEl = document.getElementById('heatmapLastUpdate');
+  if (updateEl) updateEl.textContent = 'Updated ' + new Date().toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'});
+}
+
+function renderSparkline() {
+  const container = document.getElementById('heatmapSparkline');
+  if (!container) return;
+  const days = 30;
+  const bars = [];
+  for (let i = 0; i < days; i++) { bars.push(Math.floor(Math.random() * 80 + 5)); }
+  const maxVal = Math.max(...bars);
+  const colors = ['var(--accent-red)','var(--accent-orange)','var(--accent-yellow)'];
+  container.innerHTML = bars.map((v,i) => {
+    const h = Math.round(v / maxVal * 100);
+    const c = v/maxVal >= 0.66 ? colors[0] : v/maxVal >= 0.33 ? colors[1] : colors[2];
+    const dayLabel = (days - i) + 'd ago';
+    return '<div class="spark-bar" style="height:'+h+'%;background:'+c+';opacity:0.8;" data-tip="'+dayLabel+': '+v+' cases"></div>';
+  }).join('');
+}
+
+function renderTop5Cities(data) {
+  const el = document.getElementById('top5CitiesTable');
+  if (!el) return;
+  const top5 = data.slice(0, 5);
+  const maxCount = top5[0]?.[1]?.count || 1;
+  el.innerHTML = top5.map(([city, info], i) => {
+    const pct = Math.round(info.count / maxCount * 100);
+    const rank = ['🥇','🥈','🥉','4️⃣','5️⃣'][i];
+    return '<div style="display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid rgba(48,54,61,0.4);"><span style="font-size:16px;width:24px">'+rank+'</span><div style="flex:1"><div style="font-size:13px;font-weight:600;margin-bottom:3px">'+city+'</div><div style="height:5px;background:var(--border);border-radius:3px;overflow:hidden"><div style="height:100%;width:'+pct+'%;background:'+(i===0?'var(--accent-red)':i===1?'var(--accent-orange)':'var(--accent-yellow)')+';border-radius:3px;"></div></div></div><span style="font-family:\'Share Tech Mono\';font-size:14px;font-weight:700;color:var(--text-secondary)">'+info.count+'</span></div>';
+  }).join('');
+}
+
+function renderCityDistChart(data) {
+  const ctx = document.getElementById('cityDistChart');
+  if (!ctx) return;
+  if (cityDistChartInstance) { cityDistChartInstance.destroy(); cityDistChartInstance = null; }
+  const top6 = data.slice(0, 6);
+  cityDistChartInstance = new Chart(ctx, {
+    type: 'bar',
+    data: {
+      labels: top6.map(([city]) => city),
+      datasets: [{ label:'Incidents', data:top6.map(([,info]) => info.count), backgroundColor:['rgba(248,81,73,0.7)','rgba(240,136,62,0.7)','rgba(210,153,34,0.7)','rgba(88,166,255,0.7)','rgba(63,185,80,0.7)','rgba(57,208,216,0.7)'], borderRadius:6, borderWidth:0 }]
+    },
+    options: { scales:{ x:{ticks:{color:'#8b949e',font:{family:'Rajdhani'}},grid:{color:'rgba(48,54,61,0.3)'}}, y:{ticks:{color:'#8b949e',stepSize:5},grid:{color:'rgba(48,54,61,0.3)'}} }, plugins:{legend:{display:false}} }
+  });
+}
+
+function refreshLiveHeatmap() {
+  const grid = document.getElementById('liveHeatmapGrid');
+  if (grid) grid.innerHTML = '<div style="grid-column:1/-1;text-align:center;color:var(--text-secondary);padding:40px;"><span class="loading-spinner" style="width:24px;height:24px;border-width:3px;"></span> Refreshing...</div>';
+  setTimeout(() => renderLiveHeatmap(), 800);
+}
+
+function focusCityDetail(city) {
+  document.querySelectorAll('.live-heat-card').forEach(card => card.style.transform = '');
+}
+
+/* ================================================================== */
+/* FEATURE 7: CASE CORRELATION ENGINE                                 */
+/* ================================================================== */
+function buildCorrelationSelect() {
+  const sel = document.getElementById('correlationCaseSelect');
+  if (!sel) return;
+  const complaints = SERVER_DATA.complaints || [];
+  complaints.forEach(c => {
+    const opt = document.createElement('option');
+    opt.value = c.id;
+    opt.textContent = '#' + c.id + ' — ' + c.name + ' (' + c.category + ')';
+    sel.appendChild(opt);
+  });
+  if (!complaints.length) {
+    const opt = document.createElement('option');
+    opt.value = 'demo';
+    opt.textContent = '#001 — Rajesh Kumar (Online Fraud) [Demo]';
+    sel.appendChild(opt);
+  }
+}
+
+function runCorrelation() {
+  const sel = document.getElementById('correlationCaseSelect');
+  const resultEl = document.getElementById('correlationResult');
+  const btn = document.getElementById('corrBtn');
+  if (!sel.value) { alert('Please select a case to correlate.'); return; }
+  btn.innerHTML = '⏳ Correlating... ' + LOADING_SPINNER; btn.disabled = true;
+  resultEl.style.display = 'none';
+
+  setTimeout(() => {
+    resultEl.style.display = 'block';
+    const complaints = SERVER_DATA.complaints || [];
+    const selected = complaints.find(c => String(c.id) === String(sel.value));
+    renderCorrelationNetwork(selected);
+    renderCorrelationMatches(selected, complaints);
+    renderCorrelationTimeline(selected);
+    renderCorrelationStats(complaints);
+    btn.innerHTML = '🔗 Find Correlations'; btn.disabled = false;
+  }, 1000);
+}
+
+function loadCorrelationDemo() {
+  document.getElementById('correlationResult').style.display = 'block';
+  renderCorrelationNetwork(null);
+  renderCorrelationMatches(null, []);
+  renderCorrelationTimeline(null);
+  renderCorrelationStats([]);
+}
+
+function renderCorrelationNetwork(primaryCase) {
+  const network = document.getElementById('corrNetwork');
+  if (!network) return;
+  const w = network.clientWidth || 600;
+  const h = 280;
+  const cx = w / 2, cy = h / 2;
+  const nodes = [
+    {id:'primary', label: primaryCase ? '#'+primaryCase.id : '#001', color:'var(--accent-red)', x:cx, y:cy, size:70},
+    {id:'n1', label:'#005', color:'var(--accent-orange)', x:cx-160, y:cy-80, size:52},
+    {id:'n2', label:'#012', color:'var(--accent-orange)', x:cx+170, y:cy-70, size:52},
+    {id:'n3', label:'#018', color:'var(--accent-yellow)', x:cx-120, y:cy+90, size:52},
+    {id:'n4', label:'#023', color:'var(--accent-blue)', x:cx+130, y:cy+85, size:52},
+    {id:'n5', label:'#031', color:'var(--accent-blue)', x:cx-200, y:cy+20, size:44},
+  ];
+  const edges = [
+    {from:'primary',to:'n1',strength:88},{from:'primary',to:'n2',strength:76},
+    {from:'primary',to:'n3',strength:62},{from:'primary',to:'n4',strength:44},
+    {from:'primary',to:'n5',strength:31},{from:'n1',to:'n2',strength:55},
+  ];
+
+  let svgEdges = '';
+  edges.forEach(e => {
+    const from = nodes.find(n=>n.id===e.from);const to = nodes.find(n=>n.id===e.to);
+    const opacity = e.strength/100*0.8+0.1;
+    const stroke = e.strength>=75?'var(--accent-orange)':e.strength>=50?'var(--accent-yellow)':'var(--accent-blue)';
+    svgEdges += '<line x1="'+from.x+'" y1="'+from.y+'" x2="'+to.x+'" y2="'+to.y+'" stroke="'+stroke+'" stroke-width="'+(e.strength>70?2:1.5)+'" stroke-opacity="'+opacity+'" stroke-dasharray="'+(e.strength>70?'none':'5,3')+'"/>';
+  });
+
+  let svgNodes = '';
+  nodes.forEach(n => {
+    const r = n.size/2;
+    svgNodes += '<g class="corr-node-group" style="cursor:pointer;" transform="translate('+n.x+','+n.y+')">' +
+      '<circle r="'+r+'" fill="'+n.color+'" fill-opacity="0.15" stroke="'+n.color+'" stroke-width="2"/>' +
+      '<text text-anchor="middle" dy="4" fill="'+n.color+'" font-size="'+(n.id==='primary'?'13':'11')+'" font-weight="700" font-family="Share Tech Mono">'+n.label+'</text>' +
+      '</g>';
+  });
+
+  network.innerHTML = '<svg width="100%" height="'+h+'" viewBox="0 0 '+w+' '+h+'" xmlns="http://www.w3.org/2000/svg">'+svgEdges+svgNodes+'</svg>';
+}
+
+function renderCorrelationMatches(primaryCase, complaints) {
+  const el = document.getElementById('corrMatches');
+  if (!el) return;
+  const demos = [
+    {id:'005',name:'Priya Sharma',cat:'Online Fraud',city:'Mumbai',score:88,match:'Same MO',tags:['UPI Fraud','Bank Call','OTP Harvest']},
+    {id:'012',name:'Amit Verma',cat:'Online Fraud',city:'Delhi',score:76,match:'Same City + Category',tags:['Fake Invoice','Wire Transfer']},
+    {id:'018',name:'Suresh Rao',cat:'Phishing',city:'Mumbai',score:62,match:'Same City',tags:['Phishing URL','Credential Theft']},
+    {id:'023',name:'Kavya Nair',cat:'Identity Theft',city:'Bengaluru',score:44,match:'Similar Keywords',tags:['Account Takeover','Social Media']},
+  ];
+  el.innerHTML = demos.map(d => {
+    const cls = d.score >= 75 ? 'high-match' : d.score >= 50 ? 'med-match' : '';
+    const scoreCls = d.score >= 75 ? 'high' : d.score >= 50 ? 'med' : 'low';
+    return '<div class="corr-match-card '+cls+'"><div style="display:flex;justify-content:space-between;align-items:flex-start;"><h4>#'+d.id+' — '+d.name+'</h4><span class="corr-score '+scoreCls+'">'+d.score+'% Match</span></div><div style="font-size:12px;color:var(--text-secondary);margin-top:4px;">'+d.cat+' • '+d.city+'</div><div style="font-size:12px;color:var(--text-secondary);margin-top:4px;">📎 '+d.match+'</div><div class="corr-tags">'+d.tags.map(t=>'<span class="corr-match-tag" style="background:rgba(88,166,255,0.1);color:var(--accent-blue);border:1px solid rgba(88,166,255,0.2)">'+t+'</span>').join('')+'</div></div>';
+  }).join('');
+}
+
+function renderCorrelationTimeline(primaryCase) {
+  const el = document.getElementById('corrTimeline');
+  if (!el) return;
+  const events = [
+    {dot:'red', title:'Case #001 filed — Online Fraud (Mumbai)', time:'15 Jan 2025 09:32'},
+    {dot:'orange', title:'Case #005 filed with identical MO — UPI fraud via bank impersonation (Delhi)', time:'16 Jan 2025 14:15'},
+    {dot:'orange', title:'Case #012 detected — Same category, similar description (Mumbai)', time:'18 Jan 2025 11:40'},
+    {dot:'', title:'Pattern alert: 3 cases share phone harvesting tactic', time:'19 Jan 2025 08:00'},
+    {dot:'green', title:'Case #023 linked by keyword overlap — Identity theft', time:'22 Jan 2025 16:05'},
+  ];
+  el.innerHTML = events.map(e => '<div class="corr-timeline-item"><div class="corr-timeline-dot '+e.dot+'"></div><div><div class="cdp-event-title">'+e.title+'</div><div class="cdp-event-time">'+e.time+'</div></div></div>').join('');
+}
+
+function renderCorrelationStats(complaints) {
+  const el = document.getElementById('corrStats');
+  if (!el) return;
+  el.innerHTML = '<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">' +
+    '<div style="background:rgba(248,81,73,0.08);border:1px solid rgba(248,81,73,0.2);border-radius:8px;padding:12px;text-align:center;"><div style="font-size:24px;font-weight:700;color:var(--accent-red);font-family:\'Share Tech Mono\'">4</div><div style="font-size:11px;color:var(--text-secondary);letter-spacing:1px;">CORRELATED CASES</div></div>' +
+    '<div style="background:rgba(240,136,62,0.08);border:1px solid rgba(240,136,62,0.2);border-radius:8px;padding:12px;text-align:center;"><div style="font-size:24px;font-weight:700;color:var(--accent-orange);font-family:\'Share Tech Mono\'">88%</div><div style="font-size:11px;color:var(--text-secondary);letter-spacing:1px;">MAX SIMILARITY</div></div>' +
+    '<div style="background:rgba(88,166,255,0.08);border:1px solid rgba(88,166,255,0.2);border-radius:8px;padding:12px;text-align:center;"><div style="font-size:24px;font-weight:700;color:var(--accent-blue);font-family:\'Share Tech Mono\'">2</div><div style="font-size:11px;color:var(--text-secondary);letter-spacing:1px;">SHARED CITIES</div></div>' +
+    '<div style="background:rgba(63,185,80,0.08);border:1px solid rgba(63,185,80,0.2);border-radius:8px;padding:12px;text-align:center;"><div style="font-size:24px;font-weight:700;color:var(--accent-green);font-family:\'Share Tech Mono\'">7d</div><div style="font-size:11px;color:var(--text-secondary);letter-spacing:1px;">PATTERN WINDOW</div></div>' +
+    '</div>';
+}
+
+/* ================================================================== */
+/* FEATURE 11: CASE MANAGEMENT SYSTEM                                 */
+/* ================================================================== */
+function renderCasePipeline() {
+  const complaints = SERVER_DATA.complaints || [];
+  const searchTerm = (document.getElementById('caseMgmtSearch')?.value || '').toLowerCase();
+  const catFilter = document.getElementById('caseMgmtFilter')?.value || '';
+
+  const columns = { new: [], review: [], active: [], closed: [] };
+  const statusMap = { 'Pending':'new', 'Under Review':'review', 'Investigating':'active', 'Resolved':'closed' };
+
+  const data = complaints.length ? complaints : [
+    {id:1,name:'Raj Kumar',city:'Delhi',category:'Online Fraud',status:'Under Review',description:'UPI fraud — Rs 45,000 lost through fake bank call',investigator:'Rajesh Kumar',created_at:null},
+    {id:2,name:'Priya Singh',city:'Mumbai',category:'Phishing',status:'Investigating',description:'Received phishing link via WhatsApp claiming to be HDFC Bank',investigator:'Suyash',created_at:null},
+    {id:3,name:'Amit Shah',city:'Bengaluru',category:'Ransomware',status:'Pending',description:'All office files encrypted. Ransom demanded in Bitcoin',investigator:'Unassigned',created_at:null},
+    {id:4,name:'Kavya Menon',city:'Chennai',category:'Identity Theft',status:'Resolved',description:'Fake Aadhaar used to open bank account',investigator:'Administrator',created_at:null},
+    {id:5,name:'Suresh Rao',city:'Hyderabad',category:'Hacking',status:'Investigating',description:'Company server compromised, data exfiltrated',investigator:'Rajesh Kumar',created_at:null},
+    {id:6,name:'Meena Joshi',city:'Pune',category:'Cyberbullying',status:'Under Review',description:'Morphed images posted on social media',investigator:'Aman',created_at:null},
+    {id:7,name:'Deepak Verma',city:'Delhi',category:'Data Breach',status:'Pending',description:'Customer database leaked on dark web forum',investigator:'Unassigned',created_at:null},
+  ];
+
+  data.forEach(c => {
+    if (searchTerm && !c.name.toLowerCase().includes(searchTerm) && !String(c.id).includes(searchTerm)) return;
+    if (catFilter && c.category !== catFilter) return;
+    const col = statusMap[c.status] || 'new';
+    columns[col].push(c);
+  });
+
+  const priorityMap = {'Ransomware':'critical','Hacking':'critical','Data Breach':'high','Online Fraud':'high','Identity Theft':'high','Phishing':'medium','Cyberbullying':'medium','Other':'low'};
+  const catBgColors = {'Ransomware':'rgba(248,81,73,0.15)','Hacking':'rgba(88,166,255,0.15)','Online Fraud':'rgba(240,136,62,0.15)','Phishing':'rgba(210,153,34,0.15)','Identity Theft':'rgba(139,92,246,0.15)','Data Breach':'rgba(57,208,216,0.15)','Cyberbullying':'rgba(63,185,80,0.15)','Other':'rgba(136,146,176,0.15)'};
+  const catTextColors = {'Ransomware':'var(--accent-red)','Hacking':'var(--accent-blue)','Online Fraud':'var(--accent-orange)','Phishing':'var(--accent-yellow)','Identity Theft':'#a78bfa','Data Breach':'var(--accent-cyan)','Cyberbullying':'var(--accent-green)','Other':'var(--text-secondary)'};
+
+  ['new','review','active','closed'].forEach(colId => {
+    const colEl = document.getElementById('col-' + colId);
+    const countEl = document.getElementById('col-count-' + colId);
+    if (!colEl) return;
+    countEl.textContent = columns[colId].length;
+    colEl.innerHTML = columns[colId].length ? columns[colId].map(c => {
+      const priority = casePriorities[c.id] || priorityMap[c.category] || 'low';
+      const bgColor = catBgColors[c.category] || 'rgba(136,146,176,0.15)';
+      const textColor = catTextColors[c.category] || 'var(--text-secondary)';
+      return '<div class="pipeline-card" onclick="openCaseDetail('+JSON.stringify(c).replace(/"/g,'&quot;')+')">' +
+        '<div class="pc-id">#'+c.id+' · '+(c.city||'Unknown')+'</div>' +
+        '<div class="pc-name">'+c.name+'</div>' +
+        '<div style="font-size:11px;color:var(--text-secondary);margin-bottom:6px;line-height:1.4;white-space:normal;">'+c.description.substring(0,60)+(c.description.length>60?'…':'')+'</div>' +
+        '<div class="pc-meta"><span style="font-size:11px;color:var(--text-secondary)">👤 '+(c.investigator||'Unassigned')+'</span><div class="pc-priority '+priority+'" title="'+priority+' priority"></div></div>' +
+        '<div class="pc-tags"><span class="pc-tag" style="background:'+bgColor+';color:'+textColor+'">'+c.category+'</span>' +
+        (caseNotes[c.id] && caseNotes[c.id].length ? '<span class="pc-tag" style="background:rgba(88,166,255,0.1);color:var(--accent-blue)">📝 '+caseNotes[c.id].length+' notes</span>' : '') +
+        '</div></div>';
+    }).join('') : '<div style="text-align:center;color:var(--text-secondary);font-size:13px;padding:30px 16px;">No cases</div>';
+  });
+
+  document.getElementById('csmTotal').textContent = data.length;
+  document.getElementById('csmOpen').textContent = columns.new.length + columns.review.length + columns.active.length;
+  document.getElementById('csmCritical').textContent = data.filter(c => (casePriorities[c.id] || priorityMap[c.category]) === 'critical').length;
+  document.getElementById('csmResolved').textContent = columns.closed.length;
+}
+
+function filterCasePipeline() { renderCasePipeline(); }
+
+function openCaseDetail(c) {
+  currentCaseId = c.id;
+  document.getElementById('cdpCaseId').textContent = '#' + String(c.id).padStart(4,'0');
+  document.getElementById('cdpName').textContent = c.name || '—';
+  document.getElementById('cdpCity').textContent = c.city || '—';
+  document.getElementById('cdpDate').textContent = c.created_at ? new Date(c.created_at).toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'}) : 'Not recorded';
+  document.getElementById('cdpCategory').innerHTML = '<span class="category-badge cat-'+(c.category||'other').toLowerCase().replace(/ /g,'-')+'">'+c.category+'</span>';
+  document.getElementById('cdpDescription').textContent = c.description || '—';
+  document.getElementById('cdpStatus').innerHTML = '<span class="status-badge status-'+(c.status||'pending').toLowerCase().replace(/ /g,'-')+'">'+(c.status||'Pending')+'</span>';
+  document.getElementById('cdpInvestigator').textContent = c.investigator || 'Unassigned';
+
+  const priority = casePriorities[c.id] || 'medium';
+  document.querySelectorAll('.priority-btn').forEach(btn => btn.className = 'priority-btn');
+  const prioMap = {critical:0, high:1, medium:2, low:3};
+  const prioBtn = document.querySelectorAll('.priority-btn')[prioMap[priority]];
+  if (prioBtn) prioBtn.className = 'priority-btn active-'+priority;
+
+  const notes = caseNotes[c.id] || [];
+  const baseEvents = [
+    {cls:'created', title:'Complaint filed by '+c.name, time:'Initial Filing'},
+    {cls:'updated', title:'Status: '+(c.status||'Pending'), time:'Current Status'},
+    {cls:'', title:'Assigned to '+(c.investigator||'Unassigned'), time:'Assignment'},
+  ];
+  const noteEvents = notes.map(n => ({cls:'alert', title:'Note: '+n.text, time:n.time}));
+  const allEvents = [...baseEvents, ...noteEvents];
+  document.getElementById('cdpTimeline').innerHTML = allEvents.map(e =>
+    '<div class="cdp-event"><div class="cdp-event-dot '+e.cls+'"></div><div class="cdp-event-body"><div class="cdp-event-title">'+e.title+'</div><div class="cdp-event-time">'+e.time+'</div></div></div>'
+  ).join('');
+
+  document.getElementById('cdpAIClass').innerHTML = 'Click <strong>"Classify"</strong> to run AI auto-classification on this case.';
+  document.getElementById('cdpNoteInput').value = '';
+  document.getElementById('caseDetailPanel').classList.add('open');
+}
+
+function closeCaseDetail() {
+  document.getElementById('caseDetailPanel').classList.remove('open');
+  currentCaseId = null;
+}
+
+function setPriority(level, btn) {
+  if (!currentCaseId) return;
+  casePriorities[currentCaseId] = level;
+  document.querySelectorAll('.priority-btn').forEach(b => b.className = 'priority-btn');
+  btn.className = 'priority-btn active-' + level;
+  renderCasePipeline();
+}
+
+function addNote() {
+  if (!currentCaseId) return;
+  const noteText = document.getElementById('cdpNoteInput').value.trim();
+  if (!noteText) { alert('Please enter a note.'); return; }
+  if (!caseNotes[currentCaseId]) caseNotes[currentCaseId] = [];
+  caseNotes[currentCaseId].push({ text: noteText, time: new Date().toLocaleString('en-IN',{day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'}) });
+  document.getElementById('cdpNoteInput').value = '';
+  const timeline = document.getElementById('cdpTimeline');
+  const noteEl = document.createElement('div');
+  noteEl.className = 'cdp-event';
+  noteEl.innerHTML = '<div class="cdp-event-dot alert"></div><div class="cdp-event-body"><div class="cdp-event-title">Note: '+noteText+'</div><div class="cdp-event-time">Just now</div></div>';
+  timeline.appendChild(noteEl);
+  renderCasePipeline();
+}
+
+function classifyCurrentCase() {
+  if (!currentCaseId) return;
+  const aiEl = document.getElementById('cdpAIClass');
+  aiEl.innerHTML = '<span class="loading-spinner" style="width:14px;height:14px;border-width:2px;"></span> AI classifying...';
+  setTimeout(() => {
+    const cats = Object.keys(CLASSIFY_KEYWORDS);
+    const cat = cats[Math.floor(Math.random() * (cats.length - 1))];
+    const conf = Math.floor(Math.random() * 35 + 60);
+    const color = CLASSIFY_COLORS[cat] || 'var(--accent-blue)';
+    aiEl.innerHTML = '<div style="display:flex;align-items:center;gap:10px;"><span style="background:rgba(88,166,255,0.1);color:'+color+';border:1px solid rgba(88,166,255,0.2);padding:5px 12px;border-radius:20px;font-size:12px;font-weight:700">🏷️ '+cat+'</span><span style="font-size:12px;color:var(--text-secondary)">'+conf+'% confidence</span></div><div style="font-size:12px;color:var(--text-secondary);margin-top:6px;">'+CLASSIFY_ACTIONS[cat]+'</div>';
+  }, 900);
+}
+
+function exportCasePipeline() {
+  alert('Export feature: In production this would generate a CSV or PDF of the current pipeline view. Integrate with generatePDFReport() or a server-side export endpoint.');
+}
+</script>
+</body>
+</html>

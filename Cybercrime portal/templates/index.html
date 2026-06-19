@@ -1,0 +1,188 @@
+<a href="/admin-login">
+    Admin Login
+</a>
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>Cyber Crime Portal</title>
+</head>
+
+<body>
+
+<h1>Cyber Crime Reporting Portal</h1>
+
+<a href="/admin-login">
+    Admin Login
+</a>
+
+</body>
+<script>
+async function analyzeEvidence() {
+    const content  = document.getElementById('evidenceContent').value;
+    const fileType = document.getElementById('evidenceType').value;
+    const context  = document.getElementById('evidenceContext').value;
+    const resultEl = document.getElementById('evidenceResult');
+
+    if (!content.trim()) {
+        alert('Please paste some evidence content!');
+        return;
+    }
+
+    resultEl.style.display = 'block';
+    resultEl.innerHTML = `
+        <div style="text-align:center; padding:30px; color:#8b949e;">
+            <div style="font-size:2rem; animation:spin 1s linear infinite
+                        ;display:inline-block;">🔍</div>
+            <div style="margin-top:10px;">Analyzing evidence...</div>
+        </div>`;
+
+    try {
+        const res  = await fetch('/api/analyze-evidence', {
+            method : 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body   : JSON.stringify({
+                text     : content,
+                file_type: fileType,
+                context  : context
+            })
+        });
+        const data = await res.json();
+
+        if (data.status === 'success' && data.data) {
+            const d = data.data;
+
+            // Verdict color
+            const colors = {
+                CRITICAL: '#f56565',
+                HIGH    : '#ed8936',
+                MEDIUM  : '#ecc94b',
+                LOW     : '#48bb78',
+                CLEAN   : '#68d391'
+            };
+            const color = colors[d.verdict] || '#a0aec0';
+
+            // Build extracted items HTML
+            const buildList = (arr, icon, color) => {
+                if (!arr || arr.length === 0) return '';
+                return arr.map(item =>
+                    `<span style="background:rgba(255,255,255,0.05);
+                                  border:1px solid #2d3748;
+                                  padding:3px 8px; border-radius:4px;
+                                  font-family:monospace; font-size:0.78rem;
+                                  color:${color}; margin:3px; display:inline-block;">
+                        ${icon} ${item}
+                    </span>`
+                ).join('');
+            };
+
+            resultEl.innerHTML = `
+                <!-- Verdict Banner -->
+                <div style="background:rgba(0,0,0,0.3);
+                            border:1px solid ${color};
+                            border-radius:10px; padding:20px;
+                            margin-bottom:15px;">
+                    <div style="display:flex; align-items:center;
+                                gap:15px; margin-bottom:15px;">
+                        <span style="background:${color};color:#000;
+                                     padding:6px 16px; border-radius:20px;
+                                     font-weight:900; font-size:0.85rem;">
+                            ${d.verdict}
+                        </span>
+                        <span style="color:#a0aec0; font-size:0.85rem;">
+                            ${d.evidence_type || fileType} •
+                            Confidence: ${d.confidence}%
+                        </span>
+                        ${d.social_engineering ?
+                            '<span style="background:#f56565;color:white;padding:3px 10px;border-radius:10px;font-size:0.75rem;">⚠️ Social Engineering</span>'
+                            : ''}
+                    </div>
+                    <p style="color:#e2e8f0; margin:0; font-size:0.9rem;">
+                        ${d.summary}
+                    </p>
+                </div>
+
+                <!-- Extracted Items -->
+                ${d.extracted_urls && d.extracted_urls.length > 0 ? `
+                <div style="background:#1a1f2e; border-radius:8px;
+                            padding:15px; margin-bottom:12px;
+                            border-left:3px solid #f56565;">
+                    <div style="color:#f56565; font-weight:600;
+                                margin-bottom:8px; font-size:0.85rem;">
+                        🌐 Suspicious URLs Found
+                    </div>
+                    ${buildList(d.extracted_urls, '🔗', '#fc8181')}
+                </div>` : ''}
+
+                ${d.extracted_emails && d.extracted_emails.length > 0 ? `
+                <div style="background:#1a1f2e; border-radius:8px;
+                            padding:15px; margin-bottom:12px;
+                            border-left:3px solid #ed8936;">
+                    <div style="color:#ed8936; font-weight:600;
+                                margin-bottom:8px; font-size:0.85rem;">
+                        📧 Email Addresses Found
+                    </div>
+                    ${buildList(d.extracted_emails, '📧', '#fbd38d')}
+                </div>` : ''}
+
+                ${d.extracted_ips && d.extracted_ips.length > 0 ? `
+                <div style="background:#1a1f2e; border-radius:8px;
+                            padding:15px; margin-bottom:12px;
+                            border-left:3px solid #667eea;">
+                    <div style="color:#667eea; font-weight:600;
+                                margin-bottom:8px; font-size:0.85rem;">
+                        🌐 IP Addresses Found
+                    </div>
+                    ${buildList(d.extracted_ips, '🖥️', '#a3bffa')}
+                </div>` : ''}
+
+                ${d.extracted_phones && d.extracted_phones.length > 0 ? `
+                <div style="background:#1a1f2e; border-radius:8px;
+                            padding:15px; margin-bottom:12px;
+                            border-left:3px solid #48bb78;">
+                    <div style="color:#48bb78; font-weight:600;
+                                margin-bottom:8px; font-size:0.85rem;">
+                        📱 Phone Numbers Found
+                    </div>
+                    ${buildList(d.extracted_phones, '📞', '#9ae6b4')}
+                </div>` : ''}
+
+                <!-- Crime Category & Action -->
+                <div style="display:grid; grid-template-columns:1fr 1fr;
+                            gap:12px; margin-top:12px;">
+                    <div style="background:#1a1f2e; border-radius:8px;
+                                padding:15px;">
+                        <div style="color:#8b949e; font-size:0.75rem;
+                                    margin-bottom:5px;">CRIME CATEGORY</div>
+                        <div style="color:#e2e8f0; font-weight:600;">
+                            ${d.crime_category || 'Unknown'}
+                        </div>
+                    </div>
+                    <div style="background:#1a1f2e; border-radius:8px;
+                                padding:15px;">
+                        <div style="color:#8b949e; font-size:0.75rem;
+                                    margin-bottom:5px;">RECOMMENDED ACTION</div>
+                        <div style="color:#48bb78; font-weight:600;
+                                    font-size:0.85rem;">
+                            ${d.recommended_action || 'Investigate further'}
+                        </div>
+                    </div>
+                </div>
+            `;
+        } else {
+            resultEl.innerHTML = `
+                <div style="color:#f56565; padding:15px; background:#1a1f2e;
+                            border-radius:8px; border:1px solid #f56565;">
+                    ❌ ${data.message || 'Analysis failed'}
+                </div>`;
+        }
+    } catch(e) {
+        resultEl.innerHTML = `
+            <div style="color:#f56565; padding:15px; background:#1a1f2e;
+                        border-radius:8px;">
+                ❌ Error: ${e.message}
+            </div>`;
+    }
+}
+</script>
+</html>
